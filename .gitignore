@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+.env
+*.db
+*.db-shm
+*.db-wal
+node_modules/
+dist/
+artifacts/
+cache/
+.DS_Store
+tempCodeRunnerFile.py

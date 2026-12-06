@@ -1,0 +1,10 @@
+# Create a new Vite React project
+npm create vite@latest medlocker-frontend -- --template react
+cd medlocker-frontend
+
+# Install all dependencies
+npm install react-router-dom axios qrcode.react recharts lucide-react @radix-ui/react-slot class-variance-authority clsx tailwind-merge
+npm install -D tailwindcss postcss autoprefixer @tailwindcss/forms
+
+# Initialize Tailwind CSS
+npx tailwindcss init -p

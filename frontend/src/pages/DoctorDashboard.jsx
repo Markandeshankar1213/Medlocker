@@ -1,0 +1,485 @@
+import { useState } from 'react';
+import Navbar from '../components/Navbar';
+import LoadingSpinner from '../components/LoadingSpinner';
+import Toast from '../components/Toast';
+import { getPatientDetails, getPatientSummary, lookupQR } from '../api/patient';
+import { createPrescription } from '../api/prescription';
+import { 
+  Search, 
+  User, 
+  FileText, 
+  Plus, 
+  Trash2, 
+  Save, 
+  Brain, 
+  Shield, 
+  Clock, 
+  AlertCircle,
+  Stethoscope,
+  Sparkles,
+  ChevronRight,
+  Pill,
+  Calendar,
+  Activity,
+  Heart,
+  Zap
+} from 'lucide-react';
+
+const DoctorDashboard = () => {
+  const [searchInput, setSearchInput] = useState('');
+  const [patientData, setPatientData] = useState(null);
+  const [aiSummary, setAISummary] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [currentPatientId, setCurrentPatientId] = useState(null);
+  
+  const [diagnosis, setDiagnosis] = useState('');
+  const [medicines, setMedicines] = useState([
+    { medicine: '', dosage: '', duration: '', quantity: '' }
+  ]);
+
+ const handleSearch = async () => {
+  if (!searchInput.trim()) return;
+  setLoading(true);
+  setPatientData(null);
+  setAISummary('');
+  setCurrentPatientId(null);
+
+  try {
+    // Step 1: Use the backend to validate QR and get the correct patient ID
+    const { patient_id } = await lookupQR(searchInput.trim());
+    setCurrentPatientId(patient_id);
+
+    // Step 2: Fetch full patient details and AI summary
+    const [details, summary] = await Promise.all([
+      getPatientDetails(patient_id),
+      getPatientSummary(patient_id)
+    ]);
+
+    setPatientData(details);
+    setAISummary(summary.summary);
+    setToast({ message: '✅ Patient found successfully!', type: 'success' });
+  } catch (error) {
+    setToast({ message: '❌ Patient not found. Check the QR code.', type: 'error' });
+  } finally {
+    setLoading(false);
+  }
+};
+
+  const addMedicine = () => {
+    setMedicines([...medicines, { medicine: '', dosage: '', duration: '', quantity: '' }]);
+  };
+
+  const removeMedicine = (index) => {
+    setMedicines(medicines.filter((_, i) => i !== index));
+  };
+
+  const updateMedicine = (index, field, value) => {
+    const updated = [...medicines];
+    updated[index][field] = value;
+    setMedicines(updated);
+  };
+
+  const handleSavePrescription = async () => {
+    if (!currentPatientId) {
+      setToast({ message: 'No patient selected. Please search first.', type: 'error' });
+      return;
+    }
+    if (!diagnosis.trim()) {
+      setToast({ message: 'Please enter diagnosis', type: 'error' });
+      return;
+    }
+    if (medicines.some(m => !m.medicine.trim())) {
+      setToast({ message: 'Please fill all medicine names', type: 'error' });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const prescriptionData = {
+        patient_id: currentPatientId,
+        diagnosis,
+        items: medicines.map(m => ({
+          medicine: m.medicine,
+          dosage: m.dosage || 'As needed',
+          duration: m.duration || 'As prescribed',
+          quantity: m.quantity || '1'
+        }))
+      };
+
+      const result = await createPrescription(prescriptionData);
+
+      // Build new prescription object for local state update
+      const newPrescription = {
+        id: result.id,
+        diagnosis: diagnosis,
+        current_hash: result.current_hash,
+        previous_hash: result.previous_hash,
+        is_dispensed: false,
+        created_at: new Date().toISOString(),
+        items: medicines.map(m => ({
+          medicine: m.medicine,
+          dosage: m.dosage || 'As needed',
+          duration: m.duration || 'As prescribed',
+          quantity: m.quantity || '1'
+        }))
+      };
+
+      setPatientData(prev => ({
+        ...prev,
+        prescriptions: [newPrescription, ...(prev?.prescriptions || [])]
+      }));
+
+      setToast({
+        message: `✅ Prescription saved! Hash: ${result.current_hash?.substring(0, 15)}...`,
+        type: 'success'
+      });
+
+      // Clear form
+      setDiagnosis('');
+      setMedicines([{ medicine: '', dosage: '', duration: '', quantity: '' }]);
+
+      // Notify other tabs (patient, pharmacy) of the update
+      sessionStorage.setItem('lastPrescriptionUpdate', Date.now().toString());
+    } catch (error) {
+      setToast({ message: 'Failed to save prescription', type: 'error' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen relative z-10">
+      <Navbar />
+      {toast && <Toast {...toast} onClose={() => setToast(null)} />}
+      
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* Header */}
+        <div className="mb-8 animate-float">
+          <div className="glass-gradient-border p-8 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl"></div>
+            
+            <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="icon-container-blue">
+                    <Stethoscope className="w-6 h-6 text-blue-400" />
+                  </div>
+                  <div className="badge-glass-success">
+                    <Zap className="w-3 h-3" />
+                    Active
+                  </div>
+                </div>
+                <h1 className="text-3xl font-bold text-white">Doctor Dashboard</h1>
+                <p className="text-white/50 mt-1">Secure prescription management with blockchain</p>
+              </div>
+              <div className="flex gap-3">
+                <div className="glass p-4 text-center min-w-[100px]">
+                  <p className="text-2xl font-bold text-white">
+                    {patientData?.prescriptions?.length || 0}
+                  </p>
+                  <p className="text-xs text-white/50">Patients Today</p>
+                </div>
+                <div className="glass p-4 text-center min-w-[100px]">
+                  <p className="text-2xl font-bold text-green-400">
+                    {patientData?.prescriptions?.filter(p => p.is_dispensed).length || 0}
+                  </p>
+                  <p className="text-xs text-white/50">Dispensed</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Search Bar */}
+        <div className="mb-8">
+          <div className="glass-strong p-6">
+            <div className="flex flex-col md:flex-row gap-4">
+              <div className="flex-1 relative">
+                <Search className="absolute left-4 top-3.5 w-5 h-5 text-white/30" />
+                <input
+                  type="text"
+                  placeholder="Paste Patient QR Code or ID here..."
+                  className="input-glass input-glass-icon text-lg"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                />
+              </div>
+              <button
+                onClick={handleSearch}
+                disabled={loading}
+                className="btn-glass-primary px-8 py-4 text-base whitespace-nowrap"
+              >
+                {loading ? (
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                ) : (
+                  <>
+                    <Search className="w-5 h-5" />
+                    Search Patient
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {loading && <LoadingSpinner message="Fetching patient records..." />}
+
+        {patientData && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-[modalIn_0.5s_ease-out]">
+            {/* Left Column */}
+            <div className="space-y-6">
+              {/* Patient Info */}
+              <div className="glass-gradient-border p-6">
+                <div className="flex items-start gap-4 mb-6">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-2xl font-bold text-white">
+                    {patientData.full_name?.charAt(0) || 'P'}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-2xl font-bold text-white">{patientData.full_name}</h3>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      <span className="badge-glass-primary text-xs">
+                        🩸 {patientData.blood_group || 'N/A'}
+                      </span>
+                      <span className="badge-glass text-xs">
+                        📅 {patientData.dob || 'N/A'}
+                      </span>
+                      <span className="badge-glass text-xs capitalize">
+                        ⚥ {patientData.gender || 'N/A'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {patientData.allergies && (
+                  <div className="glass-danger p-4 rounded-2xl mb-4 border border-red-500/30">
+                    <div className="flex items-center gap-2 text-red-400">
+                      <AlertCircle className="w-5 h-5" />
+                      <span className="font-semibold">Allergies: {patientData.allergies}</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="glass p-4 rounded-2xl">
+                  <p className="text-xs text-white/40 uppercase tracking-wider mb-1">Emergency Contact</p>
+                  <p className="text-white font-semibold">{patientData.emergency_contact || 'Not provided'}</p>
+                </div>
+              </div>
+
+              {/* AI Summary */}
+              {aiSummary && (
+                <div className="glass-purple p-6 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl"></div>
+                  <div className="relative">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="icon-container-purple">
+                        <Brain className="w-5 h-5 text-purple-400" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-bold text-white">AI Health Summary</h3>
+                        <p className="text-xs text-purple-300/60">Powered by Gemini AI</p>
+                      </div>
+                      <Sparkles className="w-4 h-4 text-purple-400 ml-auto animate-pulse" />
+                    </div>
+                    <p className="text-white/70 leading-relaxed">{aiSummary}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Medical History */}
+              <div className="glass-strong p-6">
+                <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-blue-400" />
+                  Medical History
+                </h3>
+                
+                {patientData.prescriptions?.length > 0 ? (
+                  <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2">
+                    {patientData.prescriptions.map((prescription, index) => (
+                      <div key={index} className="glass p-4 hover:bg-white/10 transition-all cursor-pointer group">
+                        <div className="flex justify-between items-start mb-3">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <Pill className="w-4 h-4 text-blue-400" />
+                              <h4 className="font-semibold text-white">{prescription.diagnosis}</h4>
+                            </div>
+                            <p className="text-xs text-white/30 mt-1">
+                              {new Date(prescription.created_at).toLocaleDateString('en-US', {
+                                year: 'numeric', month: 'long', day: 'numeric'
+                              })}
+                            </p>
+                          </div>
+                          <span className={`badge-glass text-xs ${
+                            prescription.is_dispensed ? 'badge-glass-success' : 'badge-glass-warning'
+                          }`}>
+                            {prescription.is_dispensed ? 'Dispensed' : 'Active'}
+                          </span>
+                        </div>
+                        
+                        <div className="space-y-1.5">
+                          {prescription.items?.map((item, idx) => (
+                            <div key={idx} className="flex items-center justify-between bg-white/5 rounded-xl p-2.5 text-sm">
+                              <span className="text-white/80">{item.medicine}</span>
+                              <span className="text-white/30 text-xs">{item.dosage} • {item.duration}</span>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="mt-3 pt-3 border-t border-white/5 flex items-center gap-2">
+                          <Shield className="w-3 h-3 text-green-400" />
+                          <code className="text-xs text-white/20 font-mono">
+                            {prescription.current_hash?.substring(0, 30)}...
+                          </code>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-12">
+                    <FileText className="w-12 h-12 text-white/10 mx-auto mb-3" />
+                    <p className="text-white/30">No previous prescriptions</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Right Column - Prescription Form */}
+            <div className="space-y-6">
+              <div className="glass-gradient-border p-6 sticky top-24">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="icon-container-green">
+                    <FileText className="w-5 h-5 text-green-400" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-white">New Prescription</h3>
+                    <p className="text-xs text-white/40">Fill details and save to blockchain</p>
+                  </div>
+                </div>
+
+                {/* Diagnosis */}
+                <div className="mb-6">
+                  <label className="block text-sm font-medium text-white/70 mb-2 ml-1">
+                    Diagnosis <span className="text-red-400">*</span>
+                  </label>
+                  <textarea
+                    className="textarea-glass"
+                    placeholder="Enter diagnosis and clinical notes..."
+                    value={diagnosis}
+                    onChange={(e) => setDiagnosis(e.target.value)}
+                  />
+                </div>
+
+                {/* Medicines */}
+                <div className="mb-6">
+                  <div className="flex justify-between items-center mb-3">
+                    <label className="text-sm font-medium text-white/70 ml-1">
+                      Medicines <span className="text-red-400">*</span>
+                    </label>
+                    <button
+                      onClick={addMedicine}
+                      className="btn-glass text-xs py-2 px-4"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add Medicine
+                    </button>
+                  </div>
+
+                  <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+                    {medicines.map((med, index) => (
+                      <div key={index} className="glass p-4">
+                        <div className="flex justify-between items-center mb-3">
+                          <span className="text-xs font-semibold text-white/60">
+                            Medicine #{index + 1}
+                          </span>
+                          {medicines.length > 1 && (
+                            <button
+                              onClick={() => removeMedicine(index)}
+                              className="text-red-400 hover:text-red-300 p-1"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-3">
+                          <input
+                            type="text"
+                            placeholder="Medicine name*"
+                            className="input-glass text-sm"
+                            value={med.medicine}
+                            onChange={(e) => updateMedicine(index, 'medicine', e.target.value)}
+                          />
+                          <input
+                            type="text"
+                            placeholder="Dosage (500mg)"
+                            className="input-glass text-sm"
+                            value={med.dosage}
+                            onChange={(e) => updateMedicine(index, 'dosage', e.target.value)}
+                          />
+                          <input
+                            type="text"
+                            placeholder="Duration (5 days)"
+                            className="input-glass text-sm"
+                            value={med.duration}
+                            onChange={(e) => updateMedicine(index, 'duration', e.target.value)}
+                          />
+                          <input
+                            type="text"
+                            placeholder="Quantity (10 tabs)"
+                            className="input-glass text-sm"
+                            value={med.quantity}
+                            onChange={(e) => updateMedicine(index, 'quantity', e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Save Button */}
+                <button
+                  onClick={handleSavePrescription}
+                  disabled={saving}
+                  className="btn-glass-primary w-full py-5 text-lg relative overflow-hidden group"
+                >
+                  <span className="relative z-10 flex items-center justify-center gap-3">
+                    {saving ? (
+                      <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    ) : (
+                      <>
+                        <Save className="w-5 h-5" />
+                        Save Prescription
+                        <Shield className="w-5 h-5" />
+                      </>
+                    )}
+                  </span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                </button>
+
+                <p className="text-center text-xs text-white/20 mt-4 flex items-center justify-center gap-2">
+                  <Shield className="w-3 h-3" />
+                  Secured with SHA-256 blockchain hashing
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!patientData && !loading && (
+          <div className="text-center py-20">
+            <div className="w-24 h-24 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6">
+              <Search className="w-10 h-10 text-white/20" />
+            </div>
+            <h3 className="text-2xl font-bold text-white/30 mb-2">No Patient Selected</h3>
+            <p className="text-white/20">Paste a QR code or enter patient ID to begin</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default DoctorDashboard;

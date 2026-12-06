@@ -1,0 +1,316 @@
+import { useState, useEffect } from 'react';
+import Navbar from '../components/Navbar';
+import LoadingSpinner from '../components/LoadingSpinner';
+import Toast from '../components/Toast';
+import { getPatientDetails } from '../api/patient';
+import { dispensePrescription } from '../api/pharmacy';
+import { 
+  Search, 
+  Package, 
+  CheckCircle, 
+  Shield, 
+  Clock, 
+  AlertTriangle,
+  Pill,
+  Sparkles,
+  Zap,
+  ShoppingBag,
+  ArrowRight,
+  FileText
+} from 'lucide-react';
+
+const PharmacyDashboard = () => {
+  const [searchInput, setSearchInput] = useState('');
+  const [patientData, setPatientData] = useState(null);
+  const [activePrescription, setActivePrescription] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [dispensing, setDispensing] = useState(false);
+  const [toast, setToast] = useState(null);
+  // Auto-refresh when another tab updates a prescription
+useEffect(() => {
+  const handleStorageChange = (e) => {
+    if (e.key === 'lastPrescriptionUpdate' && patientData) {
+      // Re‑search the patient to get latest data
+      setSearchInput(`patient_${patientData.id}`);  // ensure search input matches
+      handleSearch();
+    }
+  };
+  window.addEventListener('storage', handleStorageChange);
+  return () => window.removeEventListener('storage', handleStorageChange);
+}, [patientData]);   // re‑attach when patientData changes
+
+  const handleSearch = async () => {
+    if (!searchInput.trim()) return;
+    setLoading(true);
+    setPatientData(null);
+    setActivePrescription(null);
+    
+    try {
+      const patientId = searchInput.includes('patient_') 
+        ? searchInput.split('_')[1] 
+        : searchInput;
+      
+      const details = await getPatientDetails(patientId);
+      setPatientData(details);
+      
+      const undispensed = details.prescriptions?.find(p => !p.is_dispensed);
+      if (undispensed) {
+        setActivePrescription(undispensed);
+        setToast({ message: '✅ Active prescription found!', type: 'success' });
+      } else {
+        setToast({ message: '⚠️ No active prescriptions for this patient', type: 'warning' });
+      }
+    } catch (error) {
+      setToast({ message: '❌ Patient not found', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDispense = async () => {
+  if (!activePrescription) return;
+  
+  setDispensing(true);
+  try {
+    const result = await dispensePrescription({
+      prescription_id: activePrescription.id,
+      pharmacy_name: 'MedLocker Pharmacy'
+    });
+    
+    setToast({
+      message: '✅ Medicine dispensed! Blockchain verified.',
+      type: 'success'
+    });
+    
+    // 🔁 Notify other tabs (patient, doctor) that a prescription was updated
+    sessionStorage.setItem('lastPrescriptionUpdate', Date.now().toString());
+    
+    setActivePrescription(null);
+    handleSearch();   // refresh own view
+  } catch (error) {
+    setToast({
+      message: error.response?.data?.detail || 'Failed to dispense',
+      type: 'error'
+    });
+  } finally {
+    setDispensing(false);
+  }
+};
+
+
+  return (
+    <div className="min-h-screen relative z-10">
+      <Navbar />
+      {toast && <Toast {...toast} onClose={() => setToast(null)} />}
+      
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* Header */}
+        <div className="mb-8 animate-float">
+          <div className="glass-gradient-border p-8 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 w-48 h-48 bg-green-500/10 rounded-full blur-3xl"></div>
+            
+            <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="icon-container-green">
+                    <ShoppingBag className="w-6 h-6 text-green-400" />
+                  </div>
+                  <div className="badge-glass-success">
+                    <Zap className="w-3 h-3" />
+                    Online
+                  </div>
+                </div>
+                <h1 className="text-3xl font-bold text-white">Pharmacy Dashboard</h1>
+                <p className="text-white/50 mt-1">Verify & dispense medicines securely</p>
+              </div>
+              <div className="flex gap-3">
+                <div className="glass p-4 text-center min-w-[100px]">
+                  <p className="text-2xl font-bold text-green-400">
+                    {activePrescription ? '1' : '0'}
+                  </p>
+                  <p className="text-xs text-white/50">Pending</p>
+                </div>
+                <div className="glass p-4 text-center min-w-[100px]">
+                  <p className="text-2xl font-bold text-white">
+                    {patientData?.prescriptions?.filter(p => p.is_dispensed).length || 0}
+                  </p>
+                  <p className="text-xs text-white/50">Completed</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Search */}
+        <div className="mb-8">
+          <div className="glass-strong p-6">
+            <div className="flex flex-col md:flex-row gap-4">
+              <div className="flex-1 relative">
+                <Search className="absolute left-4 top-3.5 w-5 h-5 text-white/30" />
+                <input
+                  type="text"
+                  placeholder="Paste Patient QR Code to verify prescription..."
+                  className="input-glass input-glass-icon text-lg"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                />
+              </div>
+              <button
+                onClick={handleSearch}
+                disabled={loading}
+                className="btn-glass-success px-8 py-4 text-base whitespace-nowrap"
+              >
+                {loading ? (
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                ) : (
+                  <>
+                    <Search className="w-5 h-5" />
+                    Verify Patient
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {loading && <LoadingSpinner message="Verifying prescription..." />}
+
+        {patientData && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-[modalIn_0.5s_ease-out]">
+            {/* Patient Info */}
+            <div className="glass-gradient-border p-6">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="icon-container-green">
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                </div>
+                <h3 className="text-xl font-bold text-white">Patient Verified</h3>
+                <Sparkles className="w-4 h-4 text-green-400 ml-auto animate-pulse" />
+              </div>
+              
+              <div className="space-y-4">
+                <div className="glass p-5 rounded-2xl">
+                  <p className="text-xs text-white/40 uppercase tracking-wider mb-1">Patient Name</p>
+                  <p className="text-2xl font-bold text-white">{patientData.full_name}</p>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="glass p-4 rounded-2xl">
+                    <p className="text-xs text-white/40 mb-1">Blood Group</p>
+                    <p className="font-bold text-white text-lg">{patientData.blood_group || 'N/A'}</p>
+                  </div>
+                  <div className="glass p-4 rounded-2xl">
+                    <p className="text-xs text-white/40 mb-1">Date of Birth</p>
+                    <p className="font-bold text-white text-lg">{patientData.dob || 'N/A'}</p>
+                  </div>
+                </div>
+
+                {patientData.allergies && (
+                  <div className="glass p-4 rounded-2xl border border-red-500/30 bg-red-500/5">
+                    <div className="flex items-center gap-2 text-red-400">
+                      <AlertTriangle className="w-5 h-5" />
+                      <span className="font-semibold">Allergies: {patientData.allergies}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Prescription Details */}
+            <div className="glass-gradient-border p-6">
+              <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                <Package className="w-6 h-6 text-teal-400" />
+                Active Prescription
+              </h3>
+
+              {activePrescription ? (
+                <div className="space-y-6">
+                  <div className="glass-green p-5 rounded-2xl">
+                    <p className="text-xs text-green-300/60 uppercase tracking-wider mb-1">Diagnosis</p>
+                    <p className="text-xl font-bold text-white">{activePrescription.diagnosis}</p>
+                    <p className="text-sm text-green-300/60 mt-2">
+                      Prescribed: {new Date(activePrescription.created_at).toLocaleDateString('en-US', {
+                        year: 'numeric', month: 'long', day: 'numeric'
+                      })}
+                    </p>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h4 className="font-semibold text-white/70 flex items-center gap-2">
+                      <Pill className="w-4 h-4" />
+                      Medicines to Dispense
+                    </h4>
+                    {activePrescription.items?.map((item, idx) => (
+                      <div key={idx} className="glass p-4 hover:bg-white/10 transition-all">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <p className="font-bold text-white text-lg">{item.medicine}</p>
+                            <p className="text-sm text-white/50 mt-1">{item.dosage}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm text-white/50">{item.duration}</p>
+                            <p className="font-bold text-teal-400 text-lg mt-1">{item.quantity} units</p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="glass p-4 rounded-2xl">
+                    <div className="flex items-center gap-2 text-sm text-white/40 mb-1">
+                      <Shield className="w-4 h-4 text-green-400" />
+                      Blockchain Hash
+                    </div>
+                    <code className="text-xs text-white/20 font-mono break-all">
+                      {activePrescription.current_hash}
+                    </code>
+                  </div>
+
+                  <button
+                    onClick={handleDispense}
+                    disabled={dispensing}
+                    className="btn-glass-success w-full py-5 text-lg relative overflow-hidden group"
+                  >
+                    <span className="relative z-10 flex items-center justify-center gap-3">
+                      {dispensing ? (
+                        <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                      ) : (
+                        <>
+                          <CheckCircle className="w-6 h-6" />
+                          Verify & Dispense Medicine
+                          <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                        </>
+                      )}
+                    </span>
+                    <div className="absolute inset-0 bg-gradient-to-r from-teal-500 to-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                  </button>
+                </div>
+              ) : (
+                <div className="text-center py-16">
+                  <Clock className="w-20 h-20 text-white/10 mx-auto mb-4" />
+                  <p className="text-white/30 text-lg font-medium">No Active Prescriptions</p>
+                  <p className="text-white/20 text-sm mt-2">
+                    All prescriptions have been dispensed
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {!patientData && !loading && (
+          <div className="text-center py-20">
+            <div className="w-24 h-24 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6">
+              <Package className="w-10 h-10 text-white/20" />
+            </div>
+            <h3 className="text-2xl font-bold text-white/30 mb-2">Ready to Verify</h3>
+            <p className="text-white/20">Paste a QR code to verify and dispense medicines</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default PharmacyDashboard;
