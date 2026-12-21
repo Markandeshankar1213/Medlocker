@@ -1,35 +1,56 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
-from app.database import get_db
-from app.models import Prescription, DispenseLog, User
+from datetime import datetime
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from pymongo import ReturnDocument
+from pymongo.database import Database
+
+from app.auth import get_current_user
+from app.database import get_db, get_next_id
+from app.models import DISPENSE_LOGS_COLLECTION, PRESCRIPTIONS_COLLECTION
+from app.realtime import manager
 from app.schemas import DispenseRequest, DispenseResponse
-from app.auth import get_current_user, get_current_user_role
 
 router = APIRouter(prefix="/dispense", tags=["Dispense"])
 
+
 @router.post("/", response_model=DispenseResponse)
-def dispense_prescription(data: DispenseRequest,
-                          db: Session = Depends(get_db),
-                          current_user: User = Depends(get_current_user)):
-    if current_user.role != "pharmacy":
+def dispense_prescription(
+    data: DispenseRequest,
+    background_tasks: BackgroundTasks,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    if current_user["role"] != "pharmacy":
         raise HTTPException(status_code=403, detail="Only pharmacy can dispense")
-    # Atomic update: lock row and check flag
-    prescription = db.query(Prescription).filter(
-        Prescription.id == data.prescription_id,
-        Prescription.is_dispensed == False
-    ).with_for_update().first()
+
+    # Atomic check-and-update in MongoDB
+    prescription = db[PRESCRIPTIONS_COLLECTION].find_one_and_update(
+        {"id": data.prescription_id, "is_dispensed": False},
+        {"$set": {"is_dispensed": True}},
+        projection={"_id": 0, "id": 1, "patient_id": 1, "current_hash": 1},
+        return_document=ReturnDocument.AFTER,
+    )
     if not prescription:
         raise HTTPException(status_code=400, detail="Prescription already dispensed or invalid")
-    # Mark dispensed
-    prescription.is_dispensed = True
-    # Create log
-    log = DispenseLog(
-        prescription_id=prescription.id,
-        pharmacy_name=data.pharmacy_name
+
+    log_doc = {
+        "id": get_next_id(DISPENSE_LOGS_COLLECTION, db),
+        "prescription_id": prescription["id"],
+        "pharmacy_name": data.pharmacy_name,
+        "dispensed_at": datetime.utcnow(),
+    }
+    db[DISPENSE_LOGS_COLLECTION].insert_one(log_doc)
+
+    # Notify connected Patient, Doctor, and Pharmacy clients in real time
+    background_tasks.add_task(
+        manager.broadcast,
+        {
+            "type": "prescription_dispensed",
+            "patient_id": prescription["patient_id"],
+            "prescription_id": prescription["id"],
+        },
     )
-    db.add(log)
-    db.commit()
+
     return {
         "status": "dispensed",
-        "tx_hash": prescription.current_hash
+        "tx_hash": prescription["current_hash"],
     }

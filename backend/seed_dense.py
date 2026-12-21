@@ -1,12 +1,19 @@
 from datetime import datetime, timedelta
 from random import choice, randint
-from app.database import SessionLocal, engine, Base
-from app.models import User, Patient, Doctor, Prescription, PrescriptionItem, DispenseLog, AuditLog
 from app.auth import hash_password
-from app.utils import compute_prescription_hash
+from app.database import db, get_next_id, init_db
+from app.models import (
+    AUDIT_LOGS_COLLECTION,
+    COUNTERS_COLLECTION,
+    DISPENSE_LOGS_COLLECTION,
+    DOCTORS_COLLECTION,
+    PATIENTS_COLLECTION,
+    PRESCRIPTIONS_COLLECTION,
+    USERS_COLLECTION,
+)
 from app.schemas import PrescriptionItemCreate
+from app.utils import compute_prescription_hash
 
-# Realistic disease names and corresponding medicines
 DISEASES = [
     ("Hypertension", ["Amlodipine 5mg", "Losartan 50mg"]),
     ("Type 2 Diabetes", ["Metformin 500mg", "Glipizide 5mg"]),
@@ -22,139 +29,153 @@ DISEASES = [
     ("Insomnia", ["Melatonin 5mg", "Zolpidem 10mg"]),
 ]
 
+
 def random_date(start, end):
     delta = end - start
-    random_days = randint(0, delta.days)
-    return start + timedelta(days=random_days)
+    return start + timedelta(days=randint(0, delta.days))
+
 
 def seed():
-    # Clean slate
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
+    collections = [
+        USERS_COLLECTION,
+        PATIENTS_COLLECTION,
+        DOCTORS_COLLECTION,
+        PRESCRIPTIONS_COLLECTION,
+        DISPENSE_LOGS_COLLECTION,
+        AUDIT_LOGS_COLLECTION,
+        COUNTERS_COLLECTION,
+    ]
+    for name in collections:
+        db[name].drop()
+    init_db()
 
-    try:
-        # ========== 1. CREATE USERS (original demo users) ==========
-        pw_hash = hash_password("password123")
+    pw_hash = hash_password("password123")
 
-        # Original users
-        admin = User(name="Admin User", email="admin@medlocker.com", password_hash=pw_hash, role="admin")
-        pharmacy = User(name="Apollo Pharmacy", email="pharma@medlocker.com", password_hash=pw_hash, role="pharmacy", wallet_address="0x111122223333")
-        doc1 = User(name="Dr. Amit Sharma", email="amit@hospital.com", password_hash=pw_hash, role="doctor", wallet_address="0x444455556666")
-        doc2 = User(name="Dr. Neha Gupta", email="neha@hospital.com", password_hash=pw_hash, role="doctor", wallet_address="0x777788889999")
-        pat1 = User(name="Rahul Verma", email="rahul@gmail.com", password_hash=pw_hash, role="patient", wallet_address="0xaaaabbbbcccc")
-        pat2 = User(name="Priya Singh", email="priya@gmail.com", password_hash=pw_hash, role="patient", wallet_address="0xddddeeeeffff")
+    def add_user(name, email, role, wallet_address=None):
+        uid = get_next_id(USERS_COLLECTION, db)
+        db[USERS_COLLECTION].insert_one({
+            "id": uid,
+            "name": name,
+            "email": email,
+            "password_hash": pw_hash,
+            "role": role,
+            "wallet_address": wallet_address,
+        })
+        return uid
 
-        # Additional patients for more data
-        pat3 = User(name="Vikram Patel", email="vikram@gmail.com", password_hash=pw_hash, role="patient")
-        pat4 = User(name="Ananya Iyer", email="ananya@gmail.com", password_hash=pw_hash, role="patient")
-        pat5 = User(name="Rohan Mehta", email="rohan@gmail.com", password_hash=pw_hash, role="patient")
-        pat6 = User(name="Sneha Reddy", email="sneha@gmail.com", password_hash=pw_hash, role="patient")
+    # 1. CREATE USERS
+    add_user("Admin User", "admin@medlocker.com", "admin")
+    add_user("Apollo Pharmacy", "pharma@medlocker.com", "pharmacy", "0x111122223333")
+    doc1_uid = add_user("Dr. Amit Sharma", "amit@hospital.com", "doctor", "0x444455556666")
+    doc2_uid = add_user("Dr. Neha Gupta", "neha@hospital.com", "doctor", "0x777788889999")
 
-        db.add_all([admin, pharmacy, doc1, doc2, pat1, pat2, pat3, pat4, pat5, pat6])
-        db.flush()
+    patient_specs = [
+        ("Rahul Verma", "rahul@gmail.com", "0xaaaabbbbcccc", "1990-05-14", "Male", "O+", "None"),
+        ("Priya Singh", "priya@gmail.com", "0xddddeeeeffff", "1985-11-22", "Female", "A-", "Penicillin"),
+        ("Vikram Patel", "vikram@gmail.com", None, "1978-03-10", "Male", "B+", "Sulfa"),
+        ("Ananya Iyer", "ananya@gmail.com", None, "1995-07-30", "Female", "AB+", "None"),
+        ("Rohan Mehta", "rohan@gmail.com", None, "2000-01-17", "Male", "O-", "Peanuts"),
+        ("Sneha Reddy", "sneha@gmail.com", None, "1988-09-05", "Female", "A+", "Latex"),
+    ]
 
-        # ========== 2. CREATE PATIENT PROFILES ==========
-        patients = [
-            Patient(user_id=pat1.id, full_name="Rahul Verma", dob="1990-05-14", gender="Male", blood_group="O+", allergies="None"),
-            Patient(user_id=pat2.id, full_name="Priya Singh", dob="1985-11-22", gender="Female", blood_group="A-", allergies="Penicillin"),
-            Patient(user_id=pat3.id, full_name="Vikram Patel", dob="1978-03-10", gender="Male", blood_group="B+", allergies="Sulfa"),
-            Patient(user_id=pat4.id, full_name="Ananya Iyer", dob="1995-07-30", gender="Female", blood_group="AB+", allergies="None"),
-            Patient(user_id=pat5.id, full_name="Rohan Mehta", dob="2000-01-17", gender="Male", blood_group="O-", allergies="Peanuts"),
-            Patient(user_id=pat6.id, full_name="Sneha Reddy", dob="1988-09-05", gender="Female", blood_group="A+", allergies="Latex"),
-        ]
-        db.add_all(patients)
-        db.flush()
+    # 2. CREATE PATIENT PROFILES
+    patient_ids = []
+    for full_name, email, wallet, dob, gender, blood_group, allergies in patient_specs:
+        uid = add_user(full_name, email, "patient", wallet)
+        pid = get_next_id(PATIENTS_COLLECTION, db)
+        db[PATIENTS_COLLECTION].insert_one({
+            "id": pid,
+            "user_id": uid,
+            "full_name": full_name,
+            "dob": dob,
+            "gender": gender,
+            "blood_group": blood_group,
+            "allergies": allergies,
+            "emergency_contact": "",
+            "ai_summary_cache": None,
+            "ai_summary_updated_at": None,
+        })
+        patient_ids.append(pid)
 
-        # ========== 3. CREATE DOCTOR PROFILES ==========
-        doctor1 = Doctor(user_id=doc1.id, specialization="Cardiologist", hospital_name="Fortis Hospital")
-        doctor2 = Doctor(user_id=doc2.id, specialization="General Physician", hospital_name="Max Super Speciality")
-        db.add_all([doctor1, doctor2])
-        db.flush()
+    # 3. CREATE DOCTOR PROFILES
+    doctor1_id = get_next_id(DOCTORS_COLLECTION, db)
+    db[DOCTORS_COLLECTION].insert_one({
+        "id": doctor1_id,
+        "user_id": doc1_uid,
+        "specialization": "Cardiologist",
+        "hospital_name": "Fortis Hospital",
+    })
+    doctor2_id = get_next_id(DOCTORS_COLLECTION, db)
+    db[DOCTORS_COLLECTION].insert_one({
+        "id": doctor2_id,
+        "user_id": doc2_uid,
+        "specialization": "General Physician",
+        "hospital_name": "Max Super Speciality",
+    })
 
-        # ========== 4. CREATE MANY PRESCRIPTIONS ==========
-        # We'll generate prescriptions for each patient over the last 2 years
-        end_date = datetime.utcnow()
-        start_date = end_date - timedelta(days=730)   # 2 years
+    # 4. CREATE MANY PRESCRIPTIONS
+    end_date = datetime.utcnow()
+    start_date = end_date - timedelta(days=730)
+    prescription_count = 0
 
-        prescription_count = 0
-
-        for patient in patients:
-            num_prescriptions = randint(8, 15)   # each patient gets 8‑15 prescriptions
-            last_hash = "GENESIS"
-            for _ in range(num_prescriptions):
-                # Pick a random disease and medicines
-                disease, medicines = choice(DISEASES)
-                # Create items
-                items = []
-                for med in medicines:
-                    items.append(PrescriptionItemCreate(
-                        medicine=med.split(" ")[0],
-                        dosage=med,
-                        duration=f"{randint(5, 30)} days",
-                        quantity=str(randint(10, 60))
-                    ))
-                
-                # Compute hash
-                current_hash = compute_prescription_hash(last_hash, disease, items)
-
-                # Random doctor
-                presc_doctor = choice([doctor1, doctor2])
-
-                # Random date
-                presc_date = random_date(start_date, end_date)
-
-                # Some will be dispensed
-                is_dispensed = choice([True, False, True, False, False])  # 40% chance dispensed
-
-                prescription = Prescription(
-                    patient_id=patient.id,
-                    doctor_id=presc_doctor.id,
-                    diagnosis=disease,
-                    current_hash=current_hash,
-                    previous_hash=last_hash,
-                    is_dispensed=is_dispensed,
-                    created_at=presc_date
+    for pid in patient_ids:
+        num_prescriptions = randint(8, 15)
+        last_hash = "GENESIS"
+        for _ in range(num_prescriptions):
+            disease, medicines = choice(DISEASES)
+            items = [
+                PrescriptionItemCreate(
+                    medicine=med.split(" ")[0],
+                    dosage=med,
+                    duration=f"{randint(5, 30)} days",
+                    quantity=str(randint(10, 60)),
                 )
-                db.add(prescription)
-                db.flush()
+                for med in medicines
+            ]
+            current_hash = compute_prescription_hash(last_hash, disease, items)
+            presc_date = random_date(start_date, end_date)
+            is_dispensed = choice([True, False, True, False, False])
+            presc_id = get_next_id(PRESCRIPTIONS_COLLECTION, db)
 
-                # Add items
-                for item in items:
-                    db.add(PrescriptionItem(
-                        prescription_id=prescription.id,
-                        medicine=item.medicine,
-                        dosage=item.dosage,
-                        duration=item.duration,
-                        quantity=item.quantity
-                    ))
-                
-                # If dispensed, create a log
-                if is_dispensed:
-                    dispense_log = DispenseLog(
-                        prescription_id=prescription.id,
-                        pharmacy_name="Apollo Pharmacy",
-                        dispensed_at=presc_date + timedelta(days=randint(0, 5))
-                    )
-                    db.add(dispense_log)
+            embedded_items = []
+            for idx, item in enumerate(items, start=1):
+                data = item.model_dump() if hasattr(item, "model_dump") else item.dict()
+                embedded_items.append({"id": idx, **data})
 
-                # Update hash chain
-                last_hash = current_hash
-                prescription_count += 1
+            db[PRESCRIPTIONS_COLLECTION].insert_one({
+                "id": presc_id,
+                "patient_id": pid,
+                "doctor_id": choice([doctor1_id, doctor2_id]),
+                "diagnosis": disease,
+                "created_at": presc_date,
+                "current_hash": current_hash,
+                "previous_hash": last_hash,
+                "is_dispensed": is_dispensed,
+                "items": embedded_items,
+            })
 
-        # ========== 5. ADD AUDIT LOGS ==========
-        db.add_all([
-            AuditLog(action="SEED", actor="System", details=f"Generated {prescription_count} prescriptions for demo"),
-        ])
+            if is_dispensed:
+                db[DISPENSE_LOGS_COLLECTION].insert_one({
+                    "id": get_next_id(DISPENSE_LOGS_COLLECTION, db),
+                    "prescription_id": presc_id,
+                    "pharmacy_name": "Apollo Pharmacy",
+                    "dispensed_at": presc_date + timedelta(days=randint(0, 5)),
+                })
 
-        db.commit()
-        print(f"✅ Dense seed complete! Created {prescription_count} prescriptions across {len(patients)} patients.")
+            last_hash = current_hash
+            prescription_count += 1
 
-    except Exception as e:
-        db.rollback()
-        print(f"❌ Error: {e}")
-    finally:
-        db.close()
+    # 5. AUDIT LOG
+    db[AUDIT_LOGS_COLLECTION].insert_one({
+        "id": get_next_id(AUDIT_LOGS_COLLECTION, db),
+        "action": "SEED",
+        "actor": "System",
+        "timestamp": datetime.utcnow(),
+        "details": f"Generated {prescription_count} prescriptions for demo",
+    })
+
+    print(f"Dense seed complete! Created {prescription_count} prescriptions across {len(patient_ids)} patients in MongoDB.")
+
 
 if __name__ == "__main__":
     seed()

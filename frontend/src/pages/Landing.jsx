@@ -1,0 +1,196 @@
+import { Link } from 'react-router-dom';
+import {
+  Stethoscope,
+  Shield,
+  Sparkles,
+  QrCode,
+  Brain,
+  FileCheck2,
+  LogIn,
+  UserPlus,
+  Lock,
+  CheckCircle2
+} from 'lucide-react';
+
+const Landing = () => {
+  const features = [
+    {
+      icon: Shield,
+      color: 'blue',
+      title: 'Tamper-Evident Records',
+      description:
+        'Every prescription is SHA-256 hash-chained to the previous record so unauthorized edits break verification.'
+    },
+    {
+      icon: FileCheck2,
+      color: 'purple',
+      title: 'Blockchain Verification',
+      description:
+        'Prescription hashes can be anchored to the PrescriptionLedger smart contract on Hardhat with automatic off-chain fallback.'
+    },
+    {
+      icon: Brain,
+      color: 'pink',
+      title: 'AI Health Summaries',
+      description:
+        'Generate concise patient history summaries and public health insights with Groq, Gemini, or OpenAI.'
+    },
+    {
+      icon: QrCode,
+      color: 'green',
+      title: 'Instant QR Lookup',
+      description:
+        'Patients share a unique QR identifier so doctors and pharmacies can quickly locate and verify active prescriptions.'
+    }
+  ];
+
+  const steps = [
+    {
+      number: '01',
+      title: 'Patient Profile & QR',
+      description: 'Patients register, manage allergies and emergency details, and receive a unique QR code.'
+    },
+    {
+      number: '02',
+      title: 'Doctor Prescribes',
+      description: 'Doctors look up the patient via QR, review AI history summaries, and issue hash-chained prescriptions.'
+    },
+    {
+      number: '03',
+      title: 'Pharmacy Verifies & Dispenses',
+      description: 'Pharmacies confirm active prescriptions, view allergy alerts, and record dispensing securely.'
+    }
+  ];
+
+  return (
+    <div className="min-h-screen relative z-10 flex flex-col">
+      {/* Top Navbar */}
+      <nav className="navbar-glass">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-3">
+            <div className="icon-container-blue animate-pulse-glow">
+              <Stethoscope className="w-5 h-5 text-blue-400" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-white tracking-tight leading-none">MedLocker</h1>
+              <p className="text-[10px] text-blue-300/60 uppercase tracking-widest mt-0.5">Healthcare</p>
+            </div>
+          </Link>
+
+          <div className="hidden md:flex items-center gap-8 text-sm text-white/60">
+            <a href="#features" className="hover:text-white transition-colors">Features</a>
+            <a href="#how-it-works" className="hover:text-white transition-colors">How It Works</a>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link to="/login" className="btn-glass py-2 px-4 text-sm">
+              <LogIn className="w-4 h-4" />
+              Login
+            </Link>
+            <Link to="/register" className="btn-glass-primary py-2 px-4 text-sm hidden sm:inline-flex">
+              <UserPlus className="w-4 h-4" />
+              Get Started
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="max-w-7xl mx-auto px-6 pt-20 pb-16 lg:pt-28 lg:pb-24 w-full">
+        <div className="max-w-3xl mx-auto text-center">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 mb-8">
+            <Sparkles className="w-4 h-4 text-yellow-300" />
+            <span className="text-xs sm:text-sm text-white/90 font-medium">
+              Blockchain-Secured Prescriptions &amp; AI Summaries
+            </span>
+          </div>
+
+          <h2 className="text-4xl sm:text-6xl font-extrabold text-white leading-tight tracking-tight mb-6">
+            Digital Health Records,{' '}
+            <span className="text-gradient">Secured &amp; Verified</span>
+          </h2>
+
+          <p className="text-base sm:text-lg text-white/65 leading-relaxed max-w-2xl mx-auto">
+            MedLocker connects patients, doctors, pharmacies, and administrators on one
+            tamper-evident platform with hash-chained prescriptions, QR lookup, and AI insights.
+          </p>
+
+          {/* Highlight Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-16">
+            {[
+              { value: 'SHA-256', label: 'Hash Chained' },
+              { value: 'Roles', label: 'Access Control' },
+              { value: 'QR', label: 'Patient Lookup' },
+              { value: 'AI', label: 'Health Insights' }
+            ].map((item) => (
+              <div key={item.label} className="glass p-4 text-center">
+                <p className="text-xl sm:text-2xl font-bold text-white">{item.value}</p>
+                <p className="text-xs text-white/50 mt-1">{item.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section id="features" className="max-w-7xl mx-auto px-6 py-16 w-full scroll-mt-20">
+        <div className="text-center mb-12">
+          <h3 className="text-3xl font-bold text-white mb-3">Built for Trusted Care</h3>
+          <p className="text-white/50 max-w-xl mx-auto">
+            Everything needed to issue, share, verify, and audit digital prescriptions cleanly.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {features.map((feature) => (
+            <div key={feature.title} className="glass-gradient-border p-6 hover:-translate-y-1 transition-transform">
+              <div className={`icon-container-${feature.color} w-fit mb-5`}>
+                <feature.icon className="w-5 h-5 text-white" />
+              </div>
+              <h4 className="text-lg font-bold text-white mb-2">{feature.title}</h4>
+              <p className="text-sm text-white/55 leading-relaxed">{feature.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section id="how-it-works" className="max-w-7xl mx-auto px-6 py-16 w-full scroll-mt-20">
+        <div className="glass-strong p-8 sm:p-12">
+          <div className="text-center mb-12">
+            <h3 className="text-3xl font-bold text-white mb-3">How It Works</h3>
+            <p className="text-white/50">Three simple steps from consultation to dispensing.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {steps.map((step) => (
+              <div key={step.number} className="relative">
+                <div className="text-4xl font-extrabold text-gradient-blue mb-4">{step.number}</div>
+                <h4 className="text-xl font-bold text-white mb-2">{step.title}</h4>
+                <p className="text-sm text-white/60 leading-relaxed">{step.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="mt-auto border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/40">
+          <div className="flex items-center gap-2">
+            <Lock className="w-3.5 h-3.5" />
+            <span>MedLocker • Role-Based Digital Prescriptions</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="inline-flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              SHA-256 Hash Chain
+            </span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default Landing;

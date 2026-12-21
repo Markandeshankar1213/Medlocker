@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import Navbar from '../components/Navbar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Toast from '../components/Toast';
+import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getPatientDetails } from '../api/patient';
 import { dispensePrescription } from '../api/pharmacy';
 import { 
@@ -26,18 +27,40 @@ const PharmacyDashboard = () => {
   const [loading, setLoading] = useState(false);
   const [dispensing, setDispensing] = useState(false);
   const [toast, setToast] = useState(null);
-  // Auto-refresh when another tab updates a prescription
-useEffect(() => {
-  const handleStorageChange = (e) => {
-    if (e.key === 'lastPrescriptionUpdate' && patientData) {
-      // Re‑search the patient to get latest data
-      setSearchInput(`patient_${patientData.id}`);  // ensure search input matches
-      handleSearch();
+
+  const refreshPatientById = useCallback(async (id, showToast = false) => {
+    if (!id) return;
+    try {
+      const details = await getPatientDetails(id);
+      setPatientData(details);
+      const undispensed = details.prescriptions?.find(p => !p.is_dispensed) || null;
+      setActivePrescription(undispensed);
+      if (showToast && undispensed) {
+        setToast({ message: 'New prescription received for this patient!', type: 'success' });
+      }
+    } catch (error) {
+      console.warn('Live pharmacy refresh failed:', error.response?.status);
     }
-  };
-  window.addEventListener('storage', handleStorageChange);
-  return () => window.removeEventListener('storage', handleStorageChange);
-}, [patientData]);   // re‑attach when patientData changes
+  }, []);
+
+  // Real-time WebSocket updates (no page refresh needed)
+  useRealtimeUpdates((event) => {
+    if (!event?.type) return;
+    const isCurrentPatient = patientData?.id && Number(patientData.id) === Number(event.patient_id);
+
+    if (event.type === 'prescription_created') {
+      if (isCurrentPatient) {
+        refreshPatientById(patientData.id, true);
+      } else {
+        setToast({
+          message: `New prescription available for Patient #${event.patient_id}`,
+          type: 'warning'
+        });
+      }
+    } else if (event.type === 'prescription_dispensed' && isCurrentPatient) {
+      refreshPatientById(patientData.id, false);
+    }
+  });
 
   const handleSearch = async () => {
     if (!searchInput.trim()) return;
@@ -74,7 +97,7 @@ useEffect(() => {
   try {
     const result = await dispensePrescription({
       prescription_id: activePrescription.id,
-      pharmacy_name: 'MedLocker Pharmacy'
+      pharmacy_name: sessionStorage.getItem('user_name') || 'MedLocker Pharmacy'
     });
     
     setToast({
@@ -82,11 +105,8 @@ useEffect(() => {
       type: 'success'
     });
     
-    // 🔁 Notify other tabs (patient, doctor) that a prescription was updated
-    sessionStorage.setItem('lastPrescriptionUpdate', Date.now().toString());
-    
     setActivePrescription(null);
-    handleSearch();   // refresh own view
+    await refreshPatientById(patientData?.id, false);   // refresh silently without blanking screen
   } catch (error) {
     setToast({
       message: error.response?.data?.detail || 'Failed to dispense',

@@ -35,7 +35,7 @@ const Register = () => {
         message: '🎉 Account created! Redirecting...',
         type: 'success'
       });
-      setTimeout(() => navigate('/'), 2000);
+      setTimeout(() => navigate('/login'), 2000);
     } catch (error) {
       setToast({
         message: error.response?.data?.detail || 'Registration failed',
@@ -52,7 +52,7 @@ const Register = () => {
 
       <div className="w-full max-w-lg">
         {/* Back */}
-        <Link to="/" className="inline-flex items-center gap-2 text-white/50 hover:text-white mb-8 group">
+        <Link to="/login" className="inline-flex items-center gap-2 text-white/50 hover:text-white mb-8 group">
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span className="text-sm">Back to Login</span>
         </Link>
@@ -146,8 +146,7 @@ const Register = () => {
                       {[
                         { value: 'patient', label: 'Patient', desc: 'Access medical records', icon: '👤', color: 'blue' },
                         { value: 'doctor', label: 'Doctor', desc: 'Manage prescriptions', icon: '👨‍⚕️', color: 'green' },
-                        { value: 'pharmacy', label: 'Pharmacy', desc: 'Verify medicines', icon: '💊', color: 'purple' },
-                        { value: 'admin', label: 'Admin', desc: 'System analytics', icon: '📊', color: 'pink' }
+                        { value: 'pharmacy', label: 'Pharmacy', desc: 'Verify medicines', icon: '💊', color: 'purple' }
                       ].map(({ value, label, desc, icon, color }) => (
                         <button key={value} type="button"
                           onClick={() => setFormData({...formData, role: value})}

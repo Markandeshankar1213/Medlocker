@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import Navbar from '../components/Navbar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Toast from '../components/Toast';
+import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getPatientDetails, getPatientSummary, lookupQR } from '../api/patient';
 import { createPrescription } from '../api/prescription';
 import { 
@@ -38,6 +39,26 @@ const DoctorDashboard = () => {
   const [medicines, setMedicines] = useState([
     { medicine: '', dosage: '', duration: '', quantity: '' }
   ]);
+
+  const refreshPatientSilently = useCallback(async (id) => {
+    try {
+      const details = await getPatientDetails(id);
+      setPatientData(details);
+    } catch (error) {
+      console.warn('Live doctor refresh failed:', error.response?.status);
+    }
+  }, []);
+
+  // Real-time WebSocket updates when pharmacy dispenses or another session updates
+  useRealtimeUpdates((event) => {
+    if (!currentPatientId || Number(event?.patient_id) !== Number(currentPatientId)) return;
+    if (event.type === 'prescription_dispensed') {
+      refreshPatientSilently(currentPatientId);
+      setToast({ message: 'Prescription dispensed by pharmacy!', type: 'success' });
+    } else if (event.type === 'prescription_created') {
+      refreshPatientSilently(currentPatientId);
+    }
+  });
 
  const handleSearch = async () => {
   if (!searchInput.trim()) return;

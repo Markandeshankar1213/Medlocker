@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';   // still needed for navigation
 import Navbar from '../components/Navbar';
 import QRDisplay from '../components/QRDisplay';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { getMyPatientProfile, getPatientDetails, getPatientQR, updatePatientProfile } from '../api/patient';
+import Toast from '../components/Toast';
+import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
+import { getMyPatientProfile, getPatientDetails, getPatientQR } from '../api/patient';
 import { FileText, Calendar, Activity, AlertCircle, Clock } from 'lucide-react';
 
 const PatientDashboard = () => {
@@ -13,15 +15,7 @@ const PatientDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('history');
   const [patientId, setPatientId] = useState(null);
-  const [editing, setEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    full_name: '',
-    dob: '',
-    gender: '',
-    blood_group: '',
-    allergies: '',
-    emergency_contact: ''
-  });
+  const [toast, setToast] = useState(null);
 
   // Memoize the fetch function so it can be called from the event listener
   const fetchPatientData = useCallback(async () => {
@@ -59,49 +53,48 @@ const PatientDashboard = () => {
     fetchPatientData();
   }, [fetchPatientData]);
 
-  // Listen for cross‑tab updates
+  // Refresh when profile is updated from the Navbar Settings modal
   useEffect(() => {
-    const handleStorageChange = (e) => {
-      if (e.key === 'lastPrescriptionUpdate') {
-        setLoading(true);
+    const handleProfileUpdate = () => {
+      if (patientId) {
+        getPatientDetails(patientId)
+          .then((details) => setPatientData(details))
+          .catch(() => {});
+      } else {
         fetchPatientData();
       }
     };
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
-  }, [fetchPatientData]);
+    window.addEventListener('medlocker:profile-updated', handleProfileUpdate);
+    return () => window.removeEventListener('medlocker:profile-updated', handleProfileUpdate);
+  }, [patientId, fetchPatientData]);
 
-  // Edit profile functions
-  const startEditing = () => {
-    setFormData({
-      full_name: patientData?.full_name || '',
-      dob: patientData?.dob || '',
-      gender: patientData?.gender || '',
-      blood_group: patientData?.blood_group || '',
-      allergies: patientData?.allergies || '',
-      emergency_contact: patientData?.emergency_contact || ''
-    });
-    setEditing(true);
-  };
-
-  const handleSaveProfile = async () => {
+  // Real-time WebSocket updates (no page refresh needed)
+  const refreshPatientSilently = useCallback(async (id) => {
     try {
-      await updatePatientProfile(formData);
-      // Refresh patient data
-      fetchPatientData();
-      setEditing(false);
-      alert('Profile updated successfully!');
+      const details = await getPatientDetails(id);
+      setPatientData(details);
     } catch (error) {
-      console.error('Failed to update profile', error);
-      alert('Failed to update profile');
+      console.warn('Live refresh failed:', error.response?.status);
     }
-  };
+  }, []);
+
+  useRealtimeUpdates((event) => {
+    if (!patientId || Number(event?.patient_id) !== Number(patientId)) return;
+    if (event.type === 'prescription_created') {
+      refreshPatientSilently(patientId);
+      setToast({ message: 'New prescription added by your doctor!', type: 'success' });
+    } else if (event.type === 'prescription_dispensed') {
+      refreshPatientSilently(patientId);
+      setToast({ message: 'Your prescription has been dispensed!', type: 'success' });
+    }
+  });
 
   if (loading) return <LoadingSpinner message="Loading your health records..." />;
 
   return (
     <div className="min-h-screen">
       <Navbar />
+      {toast && <Toast {...toast} onClose={() => setToast(null)} />}
       
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Welcome Section */}
@@ -113,96 +106,6 @@ const PatientDashboard = () => {
             <p className="text-gray-600">Your medical records are secured with blockchain technology</p>
           </div>
         </div>
-
-        {/* Edit Profile Button */}
-        <div className="mb-6">
-          <button
-            onClick={startEditing}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-lg relative z-50"
-          >
-            Edit Profile
-          </button>
-        </div>
-
-        {/* Edit Profile Modal */}
-        {editing && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-gray-900 border border-gray-700 rounded-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
-              <h2 className="text-xl font-bold text-white mb-4">Edit Profile</h2>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm text-gray-400 mb-1">Full Name</label>
-                  <input
-                    type="text"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                    value={formData.full_name}
-                    onChange={(e) => setFormData({...formData, full_name: e.target.value})}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm text-gray-400 mb-1">Date of Birth</label>
-                  <input
-                    type="date"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                    value={formData.dob}
-                    onChange={(e) => setFormData({...formData, dob: e.target.value})}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm text-gray-400 mb-1">Gender</label>
-                  <select
-                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                    value={formData.gender}
-                    onChange={(e) => setFormData({...formData, gender: e.target.value})}
-                  >
-                    <option value="">Select</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm text-gray-400 mb-1">Blood Group</label>
-                  <input
-                    type="text"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                    value={formData.blood_group}
-                    onChange={(e) => setFormData({...formData, blood_group: e.target.value})}
-                    placeholder="e.g., O+"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm text-gray-400 mb-1">Allergies</label>
-                  <input
-                    type="text"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                    value={formData.allergies}
-                    onChange={(e) => setFormData({...formData, allergies: e.target.value})}
-                    placeholder="e.g., Penicillin"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm text-gray-400 mb-1">Emergency Contact</label>
-                  <input
-                    type="text"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                    value={formData.emergency_contact}
-                    onChange={(e) => setFormData({...formData, emergency_contact: e.target.value})}
-                    placeholder="Phone number"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-end gap-3 mt-6">
-                <button onClick={() => setEditing(false)} className="px-4 py-2 bg-gray-700 text-white rounded-lg">
-                  Cancel
-                </button>
-                <button onClick={handleSaveProfile} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                  Save Changes
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column - QR & Info */}

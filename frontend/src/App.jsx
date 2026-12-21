@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Landing from './pages/Landing';
 import PatientDashboard from './pages/PatientDashboard';
 import DoctorDashboard from './pages/DoctorDashboard';
 import PharmacyDashboard from './pages/PharmacyDashboard';
@@ -10,8 +11,8 @@ function ProtectedRoute({ children, allowedRole }) {
   const token = sessionStorage.getItem('access_token');
   const role = sessionStorage.getItem('role');
 
-  if (!token) return <Navigate to="/" replace />;
-  if (allowedRole && role !== allowedRole) return <Navigate to="/" replace />;
+  if (!token) return <Navigate to="/login" replace />;
+  if (allowedRole && role !== allowedRole) return <Navigate to="/login" replace />;
   
   return children;
 }
@@ -20,7 +21,8 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         
         <Route path="/patient" element={

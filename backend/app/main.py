@@ -1,19 +1,28 @@
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from app.database import engine, Base
-from app import models
-from app.auth import router as auth_router
+from fastapi.responses import JSONResponse
+from jose import JWTError, jwt
+
+from app.analytics import router as analytics_router
+from app.auth import ALGORITHM, SECRET_KEY, router as auth_router
+from app.database import init_db
+from app.dispense import router as dispense_router
 from app.patients import router as patients_router
 from app.prescriptions import router as prescriptions_router
-from app.dispense import router as dispense_router
-from app.analytics import router as analytics_router
-from fastapi import Request
-from fastapi.responses import JSONResponse
+from app.realtime import manager
 
-# Create tables
-Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="MedLocker Backend", version="1.0.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        init_db()
+    except Exception as exc:
+        print(f"Warning: Could not initialize MongoDB indexes on startup: {exc}")
+    yield
+
+
+app = FastAPI(title="MedLocker Backend", version="1.0.0", lifespan=lifespan)
 
 # CORS configuration
 origins = [
@@ -37,9 +46,35 @@ app.include_router(prescriptions_router)
 app.include_router(dispense_router)
 app.include_router(analytics_router)
 
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    token = websocket.query_params.get("token")
+    if not token:
+        await websocket.close(code=1008)
+        return
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        if payload.get("user_id") is None or payload.get("role") is None:
+            await websocket.close(code=1008)
+            return
+    except JWTError:
+        await websocket.close(code=1008)
+        return
+
+    await manager.connect(websocket)
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        manager.disconnect(websocket)
+    except Exception:
+        manager.disconnect(websocket)
+
+
 @app.get("/")
 def read_root():
-    return {"message": "MedLocker Backend is running"}
+    return {"message": "MedLocker Backend is running (MongoDB)"}
 
 
 @app.exception_handler(Exception)

@@ -13,3 +13,8 @@ export const getCurrentUser = async () => {
   const response = await apiClient.get('/auth/me');
   return response.data;
 };
+
+export const updateMyProfile = async (profileData) => {
+  const response = await apiClient.patch('/auth/me', profileData);
+  return response.data;
+};
