@@ -1,4 +1,5 @@
 import os
+import traceback
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,7 +8,7 @@ from jose import JWTError, jwt
 
 from app.analytics import router as analytics_router
 from app.auth import ALGORITHM, SECRET_KEY, router as auth_router
-from app.database import init_db
+from app.database import client, init_db
 from app.dispense import router as dispense_router
 from app.patients import router as patients_router
 from app.prescriptions import router as prescriptions_router
@@ -84,8 +85,23 @@ def read_root():
     return {"message": "MedLocker Backend is running (MongoDB)"}
 
 
+@app.get("/health")
+def health_check():
+    try:
+        client.admin.command("ping")
+        return {"status": "ok", "database": "connected", "cors_origins": origins}
+    except Exception as exc:
+        print(f"[HEALTH ERROR] {type(exc).__name__}: {exc}")
+        return JSONResponse(
+            status_code=503,
+            content={"status": "error", "database": "disconnected", "error_type": type(exc).__name__},
+        )
+
+
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
+    print(f"[ERROR] {request.method} {request.url.path}: {type(exc).__name__}: {exc}")
+    traceback.print_exc()
     return JSONResponse(
         status_code=500,
         content={"detail": "Internal server error. Please check logs."},
