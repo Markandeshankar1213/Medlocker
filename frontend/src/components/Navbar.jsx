@@ -16,6 +16,7 @@ import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getCurrentUser } from '../api/auth';
 import { getMyPatientProfile } from '../api/patient';
 import SettingsModal from './SettingsModal';
+import InstallAppButton from './InstallAppButton';
 
 const formatTimeAgo = (timestamp) => {
   const diffSec = Math.floor((Date.now() - timestamp) / 1000);
@@ -172,15 +173,15 @@ const Navbar = () => {
   return (
     <>
     <nav className="navbar-glass">
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
         {/* Left - Logo */}
-        <div className="flex items-center gap-3">
-          <div className="icon-container-blue animate-pulse-glow">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="icon-container-blue animate-pulse-glow p-2.5 sm:p-3">
             <Stethoscope className="w-5 h-5 text-blue-400" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">MedLocker</h1>
-            <p className="text-[10px] text-blue-300/60 uppercase tracking-widest">Healthcare</p>
+            <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight leading-none">MedLocker</h1>
+            <p className="text-[10px] text-blue-300/60 uppercase tracking-widest mt-0.5">Healthcare</p>
           </div>
         </div>
 
@@ -207,7 +208,7 @@ const Navbar = () => {
                   className="fixed inset-0 z-30"
                   onClick={() => setShowNotifications(false)}
                 ></div>
-                <div className="absolute right-0 top-full mt-2 w-80 max-w-[90vw] bg-gray-900/95 backdrop-blur-xl border border-gray-700 rounded-2xl shadow-2xl overflow-hidden z-40">
+                <div className="absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] sm:w-80 bg-gray-900/95 backdrop-blur-xl border border-gray-700 rounded-2xl shadow-2xl overflow-hidden z-40">
                   <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-semibold text-white">Notifications</h3>
@@ -344,6 +345,11 @@ const Navbar = () => {
                     <Settings className="w-4 h-4" />
                     Settings
                   </button>
+
+                  <InstallAppButton
+                    variant="menu-item"
+                    onTriggered={() => setShowDropdown(false)}
+                  />
 
                   <div className="divider-glass my-2"></div>
 

@@ -11,6 +11,7 @@ import {
   Lock,
   CheckCircle2
 } from 'lucide-react';
+import InstallAppButton from '../components/InstallAppButton';
 
 const Landing = () => {
   const features = [
@@ -66,13 +67,13 @@ const Landing = () => {
     <div className="min-h-screen relative z-10 flex flex-col">
       {/* Top Navbar */}
       <nav className="navbar-glass">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <div className="icon-container-blue animate-pulse-glow">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="icon-container-blue animate-pulse-glow p-2.5 sm:p-3">
               <Stethoscope className="w-5 h-5 text-blue-400" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-white tracking-tight leading-none">MedLocker</h1>
+              <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight leading-none">MedLocker</h1>
               <p className="text-[10px] text-blue-300/60 uppercase tracking-widest mt-0.5">Healthcare</p>
             </div>
           </Link>
@@ -82,12 +83,13 @@ const Landing = () => {
             <a href="#how-it-works" className="hover:text-white transition-colors">How It Works</a>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Link to="/login" className="btn-glass py-2 px-4 text-sm">
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            <InstallAppButton className="btn-glass py-2 px-3 text-xs sm:text-sm hidden sm:inline-flex" />
+            <Link to="/login" className="btn-glass py-2 px-3.5 sm:px-4 text-xs sm:text-sm">
               <LogIn className="w-4 h-4" />
               Login
             </Link>
-            <Link to="/register" className="btn-glass-primary py-2 px-4 text-sm hidden sm:inline-flex">
+            <Link to="/register" className="btn-glass-primary py-2 px-4 text-sm hidden md:inline-flex">
               <UserPlus className="w-4 h-4" />
               Get Started
             </Link>
@@ -96,27 +98,32 @@ const Landing = () => {
       </nav>
 
       {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-6 pt-20 pb-16 lg:pt-28 lg:pb-24 w-full">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-12 sm:pt-20 sm:pb-16 lg:pt-28 lg:pb-24 w-full">
         <div className="max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 mb-8">
-            <Sparkles className="w-4 h-4 text-yellow-300" />
+          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-white/10 border border-white/15 mb-6 sm:mb-8">
+            <Sparkles className="w-4 h-4 text-yellow-300 flex-shrink-0" />
             <span className="text-xs sm:text-sm text-white/90 font-medium">
               Blockchain-Secured Prescriptions &amp; AI Summaries
             </span>
           </div>
 
-          <h2 className="text-4xl sm:text-6xl font-extrabold text-white leading-tight tracking-tight mb-6">
+          <h2 className="text-3xl sm:text-6xl font-extrabold text-white leading-tight tracking-tight mb-5 sm:mb-6">
             Digital Health Records,{' '}
             <span className="text-gradient">Secured &amp; Verified</span>
           </h2>
 
-          <p className="text-base sm:text-lg text-white/65 leading-relaxed max-w-2xl mx-auto">
+          <p className="text-sm sm:text-lg text-white/65 leading-relaxed max-w-2xl mx-auto">
             MedLocker connects patients, doctors, pharmacies, and administrators on one
             tamper-evident platform with hash-chained prescriptions, QR lookup, and AI insights.
           </p>
 
+          {/* Mobile-only Install App CTA */}
+          <div className="mt-8 sm:hidden flex justify-center">
+            <InstallAppButton className="btn-glass-primary py-3 px-6 text-sm w-full max-w-xs" />
+          </div>
+
           {/* Highlight Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-16">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-10 sm:mt-16">
             {[
               { value: 'SHA-256', label: 'Hash Chained' },
               { value: 'Roles', label: 'Access Control' },

@@ -83,10 +83,10 @@ const AdminDashboard = () => {
     <div className="min-h-screen relative z-10">
       <Navbar />
       
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Header */}
-        <div className="mb-8 animate-float">
-          <div className="glass-gradient-border p-8 relative overflow-hidden">
+        <div className="mb-6 sm:mb-8">
+          <div className="glass-gradient-border p-5 sm:p-8 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
             <div className="absolute bottom-0 left-0 w-72 h-72 bg-pink-500/10 rounded-full blur-3xl"></div>
             
@@ -197,7 +197,8 @@ const AdminDashboard = () => {
               </div>
             </div>
             
-            <ResponsiveContainer width="100%" height={400}>
+            <div className="h-[280px] sm:h-[400px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
               {chartType === 'bar' ? (
                 <BarChart data={diseaseData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
@@ -261,6 +262,7 @@ const AdminDashboard = () => {
                 </PieChart>
               )}
             </ResponsiveContainer>
+            </div>
           </div>
 
           {/* AI Summary */}
