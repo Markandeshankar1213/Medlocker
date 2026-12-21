@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,12 +25,18 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="MedLocker Backend", version="1.0.0", lifespan=lifespan)
 
-# CORS configuration
-origins = [
+# CORS configuration (set CORS_ORIGINS env var in production, comma-separated)
+default_origins = [
     "http://localhost:5173",
     "http://localhost:3000",
     "http://127.0.0.1:5173",
 ]
+cors_env = os.getenv("CORS_ORIGINS", "")
+origins = (
+    [origin.strip().rstrip("/") for origin in cors_env.split(",") if origin.strip()]
+    if cors_env.strip()
+    else default_origins
+)
 
 app.add_middleware(
     CORSMiddleware,
