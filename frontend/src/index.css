@@ -453,6 +453,24 @@
     animation: shimmer 2s infinite;
   }
 
+  /* Live QR scanner laser line */
+  @keyframes qrScan {
+    0% { top: 8%; opacity: 0.9; }
+    50% { top: 88%; opacity: 1; }
+    100% { top: 8%; opacity: 0.9; }
+  }
+
+  .qr-scan-line {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    height: 3px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, transparent, #60a5fa, #a78bfa, #60a5fa, transparent);
+    box-shadow: 0 0 16px rgba(96, 165, 250, 0.9);
+    animation: qrScan 2.2s ease-in-out infinite;
+  }
+
   /* ============================================
      GRADIENTS
      ============================================ */

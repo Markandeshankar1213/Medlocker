@@ -2,11 +2,13 @@ import { useState, useCallback } from 'react';
 import Navbar from '../components/Navbar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Toast from '../components/Toast';
+import QRScannerModal from '../components/QRScannerModal';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getPatientDetails, getPatientSummary, lookupQR } from '../api/patient';
 import { createPrescription } from '../api/prescription';
 import { 
   Search, 
+  ScanLine,
   User, 
   FileText, 
   Plus, 
@@ -34,6 +36,7 @@ const DoctorDashboard = () => {
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
   const [currentPatientId, setCurrentPatientId] = useState(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
   
   const [diagnosis, setDiagnosis] = useState('');
   const [medicines, setMedicines] = useState([
@@ -60,8 +63,12 @@ const DoctorDashboard = () => {
     }
   });
 
- const handleSearch = async () => {
-  if (!searchInput.trim()) return;
+ const handleSearch = async (overrideInput) => {
+  const query = (typeof overrideInput === 'string' ? overrideInput : searchInput).trim();
+  if (!query) return;
+  if (typeof overrideInput === 'string') {
+    setSearchInput(query);
+  }
   setLoading(true);
   setPatientData(null);
   setAISummary('');
@@ -69,7 +76,7 @@ const DoctorDashboard = () => {
 
   try {
     // Step 1: Use the backend to validate QR and get the correct patient ID
-    const { patient_id } = await lookupQR(searchInput.trim());
+    const { patient_id } = await lookupQR(query);
     setCurrentPatientId(patient_id);
 
     // Step 2: Fetch full patient details and AI summary
@@ -87,6 +94,11 @@ const DoctorDashboard = () => {
     setLoading(false);
   }
 };
+
+  const handleQRScanned = (decodedText) => {
+    setScannerOpen(false);
+    handleSearch(decodedText);
+  };
 
   const addMedicine = () => {
     setMedicines([...medicines, { medicine: '', dosage: '', duration: '', quantity: '' }]);
@@ -174,6 +186,11 @@ const DoctorDashboard = () => {
     <div className="min-h-screen relative z-10">
       <Navbar />
       {toast && <Toast {...toast} onClose={() => setToast(null)} />}
+      <QRScannerModal
+        isOpen={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onScan={handleQRScanned}
+      />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Header */}
@@ -229,20 +246,30 @@ const DoctorDashboard = () => {
                   onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                 />
               </div>
-              <button
-                onClick={handleSearch}
-                disabled={loading}
-                className="btn-glass-primary px-8 py-4 text-base whitespace-nowrap"
-              >
-                {loading ? (
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                ) : (
-                  <>
-                    <Search className="w-5 h-5" />
-                    Search Patient
-                  </>
-                )}
-              </button>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setScannerOpen(true)}
+                  className="btn-glass px-5 py-4 text-base whitespace-nowrap flex-1 md:flex-initial border-blue-400/40 bg-blue-500/15 hover:bg-blue-500/25"
+                >
+                  <ScanLine className="w-5 h-5 text-blue-300" />
+                  Scan QR
+                </button>
+                <button
+                  onClick={() => handleSearch()}
+                  disabled={loading}
+                  className="btn-glass-primary px-6 sm:px-8 py-4 text-base whitespace-nowrap flex-1 md:flex-initial"
+                >
+                  {loading ? (
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  ) : (
+                    <>
+                      <Search className="w-5 h-5" />
+                      Search Patient
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
