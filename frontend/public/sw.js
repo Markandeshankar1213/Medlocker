@@ -1,6 +1,5 @@
-const CACHE_NAME = 'medlocker-shell-v1';
+const CACHE_NAME = 'medlocker-shell-v2';
 const SHELL_ASSETS = [
-  '/',
   '/manifest.webmanifest',
   '/icon-192.png',
   '/icon-512.png',
@@ -11,7 +10,13 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).catch(() => {})
   );
-  self.skipWaiting();
+  // Wait for user confirmation via SKIP_WAITING message so the UI can show "Update Now"
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -28,8 +33,9 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Never cache cross-origin API/WebSocket requests or private backend data
+  // Never cache cross-origin API/WebSocket calls or update-check metadata
   if (url.origin !== self.location.origin) return;
+  if (url.pathname === '/version.json' || url.pathname === '/sw.js') return;
 
   event.respondWith(
     fetch(request)

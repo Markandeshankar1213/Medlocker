@@ -6,6 +6,7 @@ import PatientDashboard from './pages/PatientDashboard';
 import DoctorDashboard from './pages/DoctorDashboard';
 import PharmacyDashboard from './pages/PharmacyDashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import AppUpdatePrompt from './components/AppUpdatePrompt';
 
 function ProtectedRoute({ children, allowedRole }) {
   const token = sessionStorage.getItem('access_token');
@@ -20,6 +21,7 @@ function ProtectedRoute({ children, allowedRole }) {
 function App() {
   return (
     <BrowserRouter>
+      <AppUpdatePrompt />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
