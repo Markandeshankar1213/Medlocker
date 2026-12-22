@@ -84,6 +84,15 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (step === 1) {
+      handleNextFromStep1();
+      return;
+    }
+    if (step === 2 && requiresVerification) {
+      setStep(3);
+      return;
+    }
+
     if (requiresVerification) {
       if (formData.license_number.trim().length < 4) {
         setToast({ message: 'Please enter a valid license/certificate number.', type: 'error' });
@@ -231,6 +240,7 @@ const Register = () => {
                   </div>
 
                   <button
+                    key="step1-continue"
                     type="button"
                     onClick={handleNextFromStep1}
                     className="btn-glass-primary w-full py-3.5 text-base group"
@@ -282,6 +292,7 @@ const Register = () => {
                     </button>
                     {requiresVerification ? (
                       <button
+                        key="step2-verify"
                         type="button"
                         onClick={() => setStep(3)}
                         className="btn-glass-primary flex-1 py-3.5"
@@ -291,6 +302,7 @@ const Register = () => {
                       </button>
                     ) : (
                       <button
+                        key="step2-create"
                         type="submit"
                         disabled={loading}
                         className="btn-glass-primary flex-1 py-3.5"
@@ -441,6 +453,7 @@ const Register = () => {
                       Back
                     </button>
                     <button
+                      key="step3-submit"
                       type="submit"
                       disabled={loading}
                       className="btn-glass-primary flex-1 py-3.5"
