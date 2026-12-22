@@ -24,8 +24,9 @@ export const resubmitVerification = async (payload) => {
   return response.data;
 };
 
-export const googleAuth = async (credential) => {
-  const response = await apiClient.post('/auth/google', { credential });
+export const googleAuth = async (payload) => {
+  const body = typeof payload === 'string' ? { credential: payload } : payload;
+  const response = await apiClient.post('/auth/google', body);
   return response.data;
 };
 

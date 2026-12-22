@@ -601,7 +601,8 @@ def review_verification(
 # ======================== GOOGLE OAUTH (SMART ROLE GATE) ========================
 
 class GoogleAuthRequest(BaseModel):
-    credential: str
+    credential: Optional[str] = None
+    access_token: Optional[str] = None
 
 
 class GoogleCompleteRequest(BaseModel):
@@ -611,6 +612,45 @@ class GoogleCompleteRequest(BaseModel):
     certificate_image: Optional[str] = None
     specialization: Optional[str] = None
     hospital_name: Optional[str] = None
+
+
+def _verify_google_access_token(access_token: str, google_client_id: str) -> dict:
+    import httpx
+
+    try:
+        tokeninfo_resp = httpx.get(
+            "https://oauth2.googleapis.com/tokeninfo",
+            params={"access_token": access_token},
+            timeout=10.0,
+        )
+        if tokeninfo_resp.status_code != 200:
+            raise HTTPException(status_code=401, detail="Invalid Google token.")
+        tokeninfo = tokeninfo_resp.json()
+        if tokeninfo.get("aud") != google_client_id and tokeninfo.get("azp") != google_client_id:
+            raise HTTPException(status_code=401, detail="Invalid Google token audience.")
+
+        userinfo_resp = httpx.get(
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"},
+            timeout=10.0,
+        )
+        if userinfo_resp.status_code != 200:
+            raise HTTPException(status_code=401, detail="Could not fetch Google profile.")
+        profile = userinfo_resp.json()
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=401, detail="Google verification failed.")
+
+    email = (profile.get("email") or "").strip().lower()
+    if not email or not profile.get("email_verified"):
+        raise HTTPException(status_code=401, detail="Google email is not verified.")
+
+    return {
+        "email": email,
+        "name": (profile.get("name") or email.split("@")[0]).strip(),
+        "picture": profile.get("picture"),
+    }
 
 
 def _verify_google_id_token(credential: str) -> dict:
@@ -644,6 +684,20 @@ def _verify_google_id_token(credential: str) -> dict:
     }
 
 
+def _verify_google_auth(data: GoogleAuthRequest) -> dict:
+    google_client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    if not google_client_id:
+        raise HTTPException(
+            status_code=503,
+            detail="Google Sign-In is not configured on the server.",
+        )
+    if data.credential:
+        return _verify_google_id_token(data.credential)
+    if data.access_token:
+        return _verify_google_access_token(data.access_token, google_client_id)
+    raise HTTPException(status_code=400, detail="Google credential is required.")
+
+
 def _create_google_signup_ticket(info: dict) -> str:
     expire = datetime.utcnow() + timedelta(minutes=15)
     payload = {
@@ -671,7 +725,7 @@ def _decode_google_signup_ticket(ticket: str) -> dict:
 
 @router.post("/google")
 def google_login(data: GoogleAuthRequest, db: Database = Depends(get_db)):
-    info = _verify_google_id_token(data.credential)
+    info = _verify_google_auth(data)
     user = db[USERS_COLLECTION].find_one({"email": info["email"]}, {"_id": 0})
 
     if user:
