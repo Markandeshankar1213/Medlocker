@@ -31,3 +31,7 @@ export const lookupQR = async (qrString) => {
   const response = await apiClient.post('/patients/qr/lookup', { qr_string: qrString });
   return response.data;
 };
+export const createWalkInPatient = async (patientData) => {
+  const response = await apiClient.post('/patients/walk-in', patientData);
+  return response.data;
+};

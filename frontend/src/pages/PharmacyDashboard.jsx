@@ -4,6 +4,8 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import Toast from '../components/Toast';
 import QRScannerModal from '../components/QRScannerModal';
 import ChainVerifyModal from '../components/ChainVerifyModal';
+import DosageVisual from '../components/DosageVisual';
+import SpeakPrescriptionButton from '../components/SpeakPrescriptionButton';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getPatientDetails, lookupQR } from '../api/patient';
 import { dispensePrescription } from '../api/pharmacy';
@@ -300,13 +302,19 @@ const PharmacyDashboard = () => {
                   </div>
 
                   <div className="space-y-3">
-                    <h4 className="font-semibold text-white/70 flex items-center gap-2">
-                      <Pill className="w-4 h-4" />
-                      Medicines to Dispense
-                    </h4>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="font-semibold text-white/70 flex items-center gap-2">
+                        <Pill className="w-4 h-4" />
+                        Medicines to Dispense
+                      </h4>
+                      <SpeakPrescriptionButton
+                        prescription={activePrescription}
+                        onError={(msg) => setToast({ message: msg, type: 'warning' })}
+                      />
+                    </div>
                     {activePrescription.items?.map((item, idx) => (
-                      <div key={idx} className="glass p-4 hover:bg-white/10 transition-all">
-                        <div className="flex justify-between items-start">
+                      <div key={idx} className="glass p-4 hover:bg-white/10 transition-all space-y-2">
+                        <div className="flex justify-between items-start gap-3">
                           <div>
                             <p className="font-bold text-white text-lg">{item.medicine}</p>
                             <p className="text-sm text-white/50 mt-1">{item.dosage}</p>
@@ -316,6 +324,7 @@ const PharmacyDashboard = () => {
                             <p className="font-bold text-teal-400 text-lg mt-1">{item.quantity} units</p>
                           </div>
                         </div>
+                        <DosageVisual dosage={item.dosage} />
                       </div>
                     ))}
                   </div>

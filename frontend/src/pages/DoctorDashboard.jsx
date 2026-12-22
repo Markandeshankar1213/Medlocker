@@ -5,10 +5,13 @@ import Toast from '../components/Toast';
 import QRScannerModal from '../components/QRScannerModal';
 import ChainVerifyModal from '../components/ChainVerifyModal';
 import HealthCardModal from '../components/HealthCardModal';
+import WalkInPatientModal from '../components/WalkInPatientModal';
+import DosageVisual from '../components/DosageVisual';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getPatientDetails, getPatientQR, getPatientSummary, lookupQR } from '../api/patient';
 import { createPrescription } from '../api/prescription';
 import { findAllergyConflicts } from '../utils/allergyCheck';
+import { DOSAGE_PRESETS } from '../utils/dosageHelpers';
 import { 
   Search, 
   ScanLine,
@@ -29,7 +32,8 @@ import {
   Activity,
   Heart,
   Zap,
-  CreditCard
+  CreditCard,
+  UserPlus
 } from 'lucide-react';
 
 const DoctorDashboard = () => {
@@ -42,9 +46,34 @@ const DoctorDashboard = () => {
   const [currentPatientId, setCurrentPatientId] = useState(null);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [verifyOpen, setVerifyOpen] = useState(false);
+  const [walkInOpen, setWalkInOpen] = useState(false);
   const [healthCardOpen, setHealthCardOpen] = useState(false);
   const [patientQRCode, setPatientQRCode] = useState('');
   const [qrLoading, setQrLoading] = useState(false);
+
+  const handleWalkInCreated = (created) => {
+    setWalkInOpen(false);
+    setCurrentPatientId(created.patient_id);
+    setPatientData({
+      id: created.patient_id,
+      full_name: created.full_name,
+      dob: created.dob,
+      gender: created.gender,
+      blood_group: created.blood_group,
+      allergies: created.allergies,
+      emergency_contact: created.emergency_contact,
+      prescriptions: []
+    });
+    setAISummary('');
+    setSearchInput(created.qr_code || '');
+    setPatientQRCode(created.qr_code || '');
+    setQrLoading(false);
+    setHealthCardOpen(true);
+    setToast({
+      message: `✅ Walk-in patient "${created.full_name}" registered! Health Card ready.`,
+      type: 'success'
+    });
+  };
 
   const openHealthCard = async () => {
     if (!currentPatientId) return;
@@ -251,6 +280,11 @@ const DoctorDashboard = () => {
           })
         }
       />
+      <WalkInPatientModal
+        isOpen={walkInOpen}
+        onClose={() => setWalkInOpen(false)}
+        onCreated={handleWalkInCreated}
+      />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Header */}
@@ -306,11 +340,19 @@ const DoctorDashboard = () => {
                   onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                 />
               </div>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => setWalkInOpen(true)}
+                  className="btn-glass px-4 py-4 text-sm sm:text-base whitespace-nowrap flex-1 md:flex-initial border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200"
+                >
+                  <UserPlus className="w-5 h-5 text-emerald-300" />
+                  Walk-in Patient
+                </button>
                 <button
                   type="button"
                   onClick={() => setScannerOpen(true)}
-                  className="btn-glass px-5 py-4 text-base whitespace-nowrap flex-1 md:flex-initial border-blue-400/40 bg-blue-500/15 hover:bg-blue-500/25"
+                  className="btn-glass px-5 py-4 text-sm sm:text-base whitespace-nowrap flex-1 md:flex-initial border-blue-400/40 bg-blue-500/15 hover:bg-blue-500/25"
                 >
                   <ScanLine className="w-5 h-5 text-blue-300" />
                   Scan QR
@@ -318,7 +360,7 @@ const DoctorDashboard = () => {
                 <button
                   onClick={() => handleSearch()}
                   disabled={loading}
-                  className="btn-glass-primary px-6 sm:px-8 py-4 text-base whitespace-nowrap flex-1 md:flex-initial"
+                  className="btn-glass-primary px-6 sm:px-8 py-4 text-sm sm:text-base whitespace-nowrap flex-1 md:flex-initial"
                 >
                   {loading ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
@@ -548,7 +590,7 @@ const DoctorDashboard = () => {
                           />
                           <input
                             type="text"
-                            placeholder="Dosage (500mg)"
+                            placeholder="Dosage (e.g. 1-0-1 After Food)"
                             className="input-glass text-sm"
                             value={med.dosage}
                             onChange={(e) => updateMedicine(index, 'dosage', e.target.value)}
@@ -568,6 +610,20 @@ const DoctorDashboard = () => {
                             onChange={(e) => updateMedicine(index, 'quantity', e.target.value)}
                           />
                         </div>
+
+                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          {DOSAGE_PRESETS.map((preset) => (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              onClick={() => updateMedicine(index, 'dosage', preset.value)}
+                              className="px-2 py-0.5 rounded-full text-[10.5px] bg-white/5 hover:bg-blue-500/20 border border-white/10 hover:border-blue-400/40 text-white/65 hover:text-blue-200 transition-colors"
+                            >
+                              {preset.hint} • {preset.label}
+                            </button>
+                          ))}
+                        </div>
+                        <DosageVisual dosage={med.dosage} className="mt-2" />
                       </div>
                       );
                     })}

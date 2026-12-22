@@ -1,3 +1,5 @@
+import { renderDosageScheduleHtml } from './dosageHelpers';
+
 const escapeHtml = (value) =>
   String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -35,7 +37,10 @@ export const printPrescription = (prescription, patient) => {
       <tr>
         <td style="text-align:center;color:#64748b;">${idx + 1}</td>
         <td style="font-weight:600;color:#0f172a;">${escapeHtml(item.medicine)}</td>
-        <td>${escapeHtml(item.dosage || 'As prescribed')}</td>
+        <td>
+          <div>${escapeHtml(item.dosage || 'As prescribed')}</div>
+          <div style="margin-top:4px;">${renderDosageScheduleHtml(item.dosage)}</div>
+        </td>
         <td>${escapeHtml(item.duration || '—')}</td>
         <td>${escapeHtml(item.quantity || '—')}</td>
       </tr>`

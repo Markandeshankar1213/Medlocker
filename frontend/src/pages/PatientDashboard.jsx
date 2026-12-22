@@ -5,6 +5,8 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import Toast from '../components/Toast';
 import ChainVerifyModal from '../components/ChainVerifyModal';
 import HealthCardModal from '../components/HealthCardModal';
+import DosageVisual from '../components/DosageVisual';
+import SpeakPrescriptionButton from '../components/SpeakPrescriptionButton';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getMyPatientProfile, getPatientDetails, getPatientQR } from '../api/patient';
 import { printPrescription } from '../utils/printPrescription';
@@ -127,7 +129,7 @@ const PatientDashboard = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span
             className={`badge-glass text-xs ${
               prescription.is_dispensed ? 'badge-glass-success' : 'badge-glass-warning'
@@ -135,6 +137,11 @@ const PatientDashboard = () => {
           >
             {prescription.is_dispensed ? 'Dispensed' : 'Active'}
           </span>
+          <SpeakPrescriptionButton
+            prescription={prescription}
+            compact
+            onError={(msg) => setToast({ message: msg, type: 'warning' })}
+          />
           <button
             type="button"
             onClick={() => handlePrint(prescription)}
@@ -151,14 +158,17 @@ const PatientDashboard = () => {
         {prescription.items?.map((item, idx) => (
           <div
             key={item.id || idx}
-            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm"
+            className="bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm space-y-1.5"
           >
-            <span className="font-semibold text-white">{item.medicine}</span>
-            <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-white/55">
-              <span>{item.dosage || 'As prescribed'}</span>
-              {item.duration && <span>• {item.duration}</span>}
-              {item.quantity && <span className="text-teal-300 font-medium">• {item.quantity} units</span>}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <span className="font-semibold text-white">{item.medicine}</span>
+              <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-white/55">
+                <span>{item.dosage || 'As prescribed'}</span>
+                {item.duration && <span>• {item.duration}</span>}
+                {item.quantity && <span className="text-teal-300 font-medium">• {item.quantity} units</span>}
+              </div>
             </div>
+            <DosageVisual dosage={item.dosage} />
           </div>
         ))}
       </div>

@@ -7,7 +7,7 @@ from pymongo import DESCENDING
 from pymongo.database import Database
 
 from app.ai import generate_text, is_valid_ai_summary
-from app.auth import get_current_user, is_user_approved
+from app.auth import _log_audit, get_current_user, is_user_approved
 from app.database import get_db, get_next_id
 from app.models import (
     DOCTORS_COLLECTION,
@@ -117,6 +117,77 @@ def create_patient(
     db[PATIENTS_COLLECTION].insert_one(patient_doc)
     patient_doc.pop("_id", None)
     return patient_doc
+
+
+class WalkInPatientRequest(BaseModel):
+    full_name: str
+    dob: Optional[str] = ""
+    gender: Optional[str] = ""
+    blood_group: Optional[str] = ""
+    allergies: Optional[str] = ""
+    emergency_contact: Optional[str] = ""
+
+
+@router.post("/walk-in", response_model=dict)
+def create_walk_in_patient(
+    data: WalkInPatientRequest,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Allow approved doctors to register patients who have no email, password, or smartphone."""
+    if current_user["role"] != "doctor":
+        raise HTTPException(status_code=403, detail="Only doctors can register walk-in patients")
+    if not is_user_approved(current_user):
+        raise HTTPException(
+            status_code=403,
+            detail="Your doctor account is pending admin verification.",
+        )
+
+    cleaned_name = data.full_name.strip()
+    if len(cleaned_name) < 2:
+        raise HTTPException(status_code=400, detail="Patient full name is required.")
+
+    doctor = db[DOCTORS_COLLECTION].find_one({"user_id": current_user["id"]}, {"_id": 0, "id": 1})
+    patient_id = get_next_id(PATIENTS_COLLECTION, db)
+    qr_token = generate_patient_qr_code(patient_id)
+
+    patient_doc = {
+        "id": patient_id,
+        "user_id": None,
+        "is_walk_in": True,
+        "registered_by_doctor_id": doctor["id"] if doctor else None,
+        "full_name": cleaned_name,
+        "dob": (data.dob or "").strip(),
+        "gender": (data.gender or "").strip(),
+        "blood_group": (data.blood_group or "").strip(),
+        "allergies": (data.allergies or "").strip(),
+        "emergency_contact": (data.emergency_contact or "").strip(),
+        "qr_token": qr_token,
+        "ai_summary_cache": None,
+        "ai_summary_updated_at": None,
+    }
+    db[PATIENTS_COLLECTION].insert_one(patient_doc)
+
+    _log_audit(
+        db,
+        "WALK_IN_PATIENT_CREATED",
+        current_user["email"],
+        f"Registered walk-in Patient #{patient_id}",
+    )
+
+    return {
+        "patient_id": patient_id,
+        "id": patient_id,
+        "full_name": patient_doc["full_name"],
+        "dob": patient_doc["dob"],
+        "gender": patient_doc["gender"],
+        "blood_group": patient_doc["blood_group"],
+        "allergies": patient_doc["allergies"],
+        "emergency_contact": patient_doc["emergency_contact"],
+        "qr_code": qr_token,
+        "is_walk_in": True,
+        "prescriptions": [],
+    }
 
 
 @router.get("/me", response_model=dict)
