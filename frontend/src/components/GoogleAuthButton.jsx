@@ -84,7 +84,7 @@ const GoogleAuthButton = ({ onError, onNewUser, label = 'continue_with' }) => {
         <div className="flex-1 h-px bg-white/10" />
       </div>
 
-      <div ref={containerRef} className="w-full flex justify-center overflow-hidden">
+      <div ref={containerRef} className="w-full flex justify-center overflow-hidden rounded-2xl">
         <GoogleLogin
           onSuccess={handleSuccess}
           onError={() => onError?.('Google sign-in was cancelled or failed.')}
