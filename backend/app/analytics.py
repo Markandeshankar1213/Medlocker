@@ -1,12 +1,13 @@
 from collections import Counter
 from dotenv import load_dotenv
-from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
+from pymongo import DESCENDING
 from pymongo.database import Database
 
 from app.ai import generate_text
 from app.auth import get_current_user_role
 from app.database import db as mongo_db, get_db
-from app.models import PRESCRIPTIONS_COLLECTION
+from app.models import AUDIT_LOGS_COLLECTION, PRESCRIPTIONS_COLLECTION
 from app.schemas import SummaryResponse
 
 load_dotenv()
@@ -46,7 +47,7 @@ def get_disease_stats(
         db[PRESCRIPTIONS_COLLECTION].find({}, {"_id": 0, "diagnosis": 1})
     )
     if not prescriptions:
-        return {"message": "No data"}
+        return {}
     diagnoses = [p["diagnosis"] for p in prescriptions if p.get("diagnosis")]
     counter = Counter(diagnoses)
     return dict(counter.most_common(20))
@@ -67,3 +68,30 @@ async def get_global_summary(
 
     background_tasks.add_task(update_global_summary)
     return {"summary": "Generating global health insights..."}
+
+
+@router.get("/audit-logs")
+def get_audit_logs(
+    action_group: str = Query("all", alias="group"),
+    limit: int = Query(100, ge=1, le=300),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user_role("admin")),
+):
+    query = {}
+    if action_group == "verifications":
+        query["action"] = {"$regex": "^VERIFICATION_"}
+    elif action_group == "prescriptions":
+        query["action"] = {"$in": ["CREATED", "PRESCRIPTION_CREATED"]}
+    elif action_group == "dispensed":
+        query["action"] = {"$in": ["DISPENSED", "PRESCRIPTION_DISPENSED"]}
+
+    logs = list(
+        db[AUDIT_LOGS_COLLECTION]
+        .find(query, {"_id": 0})
+        .sort([("timestamp", DESCENDING), ("id", DESCENDING)])
+        .limit(limit)
+    )
+    for log in logs:
+        if log.get("timestamp"):
+            log["timestamp"] = log["timestamp"].isoformat()
+    return {"count": len(logs), "items": logs}

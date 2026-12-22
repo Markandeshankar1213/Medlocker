@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import AdminVerificationsPanel from '../components/AdminVerificationsPanel';
+import AdminAuditLogsPanel from '../components/AdminAuditLogsPanel';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getDiseaseStats, getGlobalSummary, getVerifications } from '../api/admin';
 import { 
@@ -33,7 +34,8 @@ import {
   ChevronDown,
   BarChart3,
   PieChart as PieChartIcon,
-  ShieldCheck
+  ShieldCheck,
+  ScrollText
 } from 'lucide-react';
 
 const COLORS = ['#60a5fa', '#34d399', '#fbbf24', '#f87171', '#a78bfa', '#f472b6'];
@@ -74,10 +76,12 @@ const AdminDashboard = () => {
         getVerifications('pending').catch(() => ({ pending_count: 0 }))
       ]);
       
-      const chartData = Object.entries(stats).map(([name, value]) => ({
-        name,
-        cases: value
-      }));
+      const chartData = Object.entries(stats || {})
+        .filter(([, value]) => typeof value === 'number')
+        .map(([name, value]) => ({
+          name,
+          cases: value
+        }));
       
       setDiseaseData(chartData);
       setGlobalSummary(summary.summary);
@@ -117,12 +121,18 @@ const AdminDashboard = () => {
                   </div>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-bold text-white">
-                  {activeView === 'analytics' ? 'Admin Analytics' : 'Verification Requests'}
+                  {activeView === 'analytics'
+                    ? 'Admin Analytics'
+                    : activeView === 'verifications'
+                      ? 'Verification Requests'
+                      : 'System Audit Logs'}
                 </h1>
                 <p className="text-sm text-white/50 mt-1">
                   {activeView === 'analytics'
                     ? 'Disease surveillance & blockchain monitoring'
-                    : 'Review doctor & pharmacy license certificates'}
+                    : activeView === 'verifications'
+                      ? 'Review doctor & pharmacy license certificates'
+                      : 'Tamper-evident timeline of clinical & admin actions'}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -151,6 +161,16 @@ const AdminDashboard = () => {
                     </span>
                   )}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveView('audit')}
+                  className={`btn-glass py-2 px-4 text-xs sm:text-sm ${
+                    activeView === 'audit' ? 'bg-white/20 border-white/30' : ''
+                  }`}
+                >
+                  <ScrollText className="w-4 h-4" />
+                  Audit Logs
+                </button>
                 {activeView === 'analytics' && (
                   <>
                     <button 
@@ -174,6 +194,8 @@ const AdminDashboard = () => {
 
         {activeView === 'verifications' ? (
           <AdminVerificationsPanel onPendingCountChange={setPendingCount} />
+        ) : activeView === 'audit' ? (
+          <AdminAuditLogsPanel />
         ) : (
         <>
         {/* Stats Cards */}
@@ -254,7 +276,15 @@ const AdminDashboard = () => {
             <div className="h-[280px] sm:h-[400px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               {chartType === 'bar' ? (
-                <BarChart data={diseaseData}>
+                <BarChart data={diseaseData || []}>
+                  <defs>
+                    {GRADIENTS.map(([start, end], index) => (
+                      <linearGradient key={index} id={`bar-grad-${index}`} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={start} stopOpacity={0.95} />
+                        <stop offset="100%" stopColor={end} stopOpacity={0.45} />
+                      </linearGradient>
+                    ))}
+                  </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                   <XAxis 
                     dataKey="name" 
@@ -275,14 +305,8 @@ const AdminDashboard = () => {
                     }} 
                   />
                   <Bar dataKey="cases" radius={[8, 8, 0, 0]} barSize={50}>
-                    {diseaseData?.map((entry, index) => (
-                      <Cell key={`cell-${index}`}>
-                        <linearGradient id={`gradient-${index}`} x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={GRADIENTS[index % GRADIENTS.length][0]} stopOpacity={0.8}/>
-                          <stop offset="100%" stopColor={GRADIENTS[index % GRADIENTS.length][1]} stopOpacity={0.3}/>
-                        </linearGradient>
-                        <rect fill={`url(#gradient-${index})`} />
-                      </Cell>
+                    {(diseaseData || []).map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={`url(#bar-grad-${index % GRADIENTS.length})`} />
                     ))}
                   </Bar>
                 </BarChart>

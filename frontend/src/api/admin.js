@@ -24,3 +24,10 @@ export const reviewVerification = async (userId, payload) => {
   const response = await apiClient.patch(`/auth/admin/verifications/${userId}`, payload);
   return response.data;
 };
+
+export const getAuditLogs = async (group = 'all', limit = 100) => {
+  const response = await apiClient.get(
+    `/analytics/audit-logs?group=${encodeURIComponent(group)}&limit=${limit}`
+  );
+  return response.data;
+};

@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pymongo import ReturnDocument
 from pymongo.database import Database
 
-from app.auth import get_current_user, is_user_approved
+from app.auth import get_current_user, is_user_approved, _log_audit
 from app.database import get_db, get_next_id
 from app.models import DISPENSE_LOGS_COLLECTION, PRESCRIPTIONS_COLLECTION
 from app.realtime import manager
@@ -44,6 +44,13 @@ def dispense_prescription(
         "dispensed_at": datetime.utcnow(),
     }
     db[DISPENSE_LOGS_COLLECTION].insert_one(log_doc)
+
+    _log_audit(
+        db,
+        "PRESCRIPTION_DISPENSED",
+        current_user["email"],
+        f"Dispensed Rx #{prescription['id']} for Patient #{prescription['patient_id']} by {data.pharmacy_name}",
+    )
 
     # Notify connected Patient, Doctor, and Pharmacy clients in real time
     background_tasks.add_task(

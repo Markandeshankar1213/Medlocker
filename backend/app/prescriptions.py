@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pymongo import ASCENDING, DESCENDING
 from pymongo.database import Database
 
-from app.auth import get_current_user, is_user_approved
+from app.auth import get_current_user, is_user_approved, _log_audit
 from app.blockchain import store_prescription_hash_onchain
 from app.database import get_db, get_next_id
 from app.models import (
@@ -79,6 +79,13 @@ def create_prescription(
     db[PATIENTS_COLLECTION].update_one(
         {"id": data.patient_id},
         {"$set": {"ai_summary_cache": None, "ai_summary_updated_at": None}},
+    )
+
+    _log_audit(
+        db,
+        "PRESCRIPTION_CREATED",
+        current_user["email"],
+        f"Created Rx #{prescription_id} for Patient #{data.patient_id} ({data.diagnosis})",
     )
 
     # Blockchain integration (with automatic off-chain fallback)

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import Navbar from '../components/Navbar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Toast from '../components/Toast';
@@ -7,6 +7,7 @@ import ChainVerifyModal from '../components/ChainVerifyModal';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getPatientDetails, getPatientSummary, lookupQR } from '../api/patient';
 import { createPrescription } from '../api/prescription';
+import { findAllergyConflicts } from '../utils/allergyCheck';
 import { 
   Search, 
   ScanLine,
@@ -44,6 +45,15 @@ const DoctorDashboard = () => {
   const [medicines, setMedicines] = useState([
     { medicine: '', dosage: '', duration: '', quantity: '' }
   ]);
+
+  const allergyConflicts = useMemo(
+    () => findAllergyConflicts(patientData?.allergies, medicines),
+    [patientData?.allergies, medicines]
+  );
+  const conflictIndexes = useMemo(
+    () => new Set(allergyConflicts.map((c) => c.index)),
+    [allergyConflicts]
+  );
 
   const refreshPatientSilently = useCallback(async (id) => {
     try {
@@ -128,6 +138,16 @@ const DoctorDashboard = () => {
     if (medicines.some(m => !m.medicine.trim())) {
       setToast({ message: 'Please fill all medicine names', type: 'error' });
       return;
+    }
+
+    if (allergyConflicts.length > 0) {
+      const summary = allergyConflicts
+        .map((c) => `• ${c.medicine}: ${c.reason}`)
+        .join('\n');
+      const proceed = window.confirm(
+        `ALLERGY CONFLICT WARNING!\n\n${summary}\n\nAre you sure you want to prescribe anyway?`
+      );
+      if (!proceed) return;
     }
 
     setSaving(true);
@@ -454,11 +474,17 @@ const DoctorDashboard = () => {
                   </div>
 
                   <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
-                    {medicines.map((med, index) => (
-                      <div key={index} className="glass p-4">
+                    {medicines.map((med, index) => {
+                      const hasConflict = conflictIndexes.has(index);
+                      return (
+                      <div
+                        key={index}
+                        className={`glass p-4 ${hasConflict ? 'border border-red-400/60 bg-red-500/10' : ''}`}
+                      >
                         <div className="flex justify-between items-center mb-3">
-                          <span className="text-xs font-semibold text-white/60">
-                            Medicine #{index + 1}
+                          <span className={`text-xs font-semibold flex items-center gap-1.5 ${hasConflict ? 'text-red-300' : 'text-white/60'}`}>
+                            {hasConflict && <AlertCircle className="w-3.5 h-3.5 text-red-400" />}
+                            Medicine #{index + 1}{hasConflict ? ' — Allergy Warning' : ''}
                           </span>
                           {medicines.length > 1 && (
                             <button
@@ -501,9 +527,25 @@ const DoctorDashboard = () => {
                           />
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
+
+                {/* Live Allergy Conflict Alert Banner */}
+                {allergyConflicts.length > 0 && (
+                  <div className="mb-5 p-4 rounded-2xl bg-red-500/15 border border-red-400/45 text-red-200 space-y-1.5">
+                    <p className="text-sm font-bold flex items-center gap-2 text-red-300">
+                      <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                      Allergy Conflict Detected!
+                    </p>
+                    {allergyConflicts.map((c) => (
+                      <p key={`${c.index}-${c.allergy}`} className="text-xs leading-snug">
+                        • <strong>{c.medicine}</strong>: {c.reason}
+                      </p>
+                    ))}
+                  </div>
+                )}
 
                 {/* Save Button */}
                 <button
