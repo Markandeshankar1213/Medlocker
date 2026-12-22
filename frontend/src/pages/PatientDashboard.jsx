@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';   // still needed for navigation? Not used in this code, but leave it for potential future use
 import Navbar from '../components/Navbar';
 import QRDisplay from '../components/QRDisplay';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -7,10 +6,22 @@ import Toast from '../components/Toast';
 import ChainVerifyModal from '../components/ChainVerifyModal';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getMyPatientProfile, getPatientDetails, getPatientQR } from '../api/patient';
-import { FileText, Calendar, Activity, AlertCircle, Clock, ShieldCheck } from 'lucide-react';
+import { printPrescription } from '../utils/printPrescription';
+import {
+  FileText,
+  Calendar,
+  Activity,
+  AlertCircle,
+  Clock,
+  ShieldCheck,
+  Printer,
+  Phone,
+  User,
+  Pill,
+  Shield
+} from 'lucide-react';
 
 const PatientDashboard = () => {
-  const navigate = useNavigate();
   const [patientData, setPatientData] = useState(null);
   const [qrData, setQRData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -19,38 +30,24 @@ const PatientDashboard = () => {
   const [toast, setToast] = useState(null);
   const [verifyOpen, setVerifyOpen] = useState(false);
 
-  // Memoize the fetch function so it can be called from the event listener
   const fetchPatientData = useCallback(async () => {
     try {
-      if (!patientId) {
-        const myProfile = await getMyPatientProfile();
-        setPatientId(myProfile.patient_id);
-        const id = myProfile.patient_id;
-        const [details, qr] = await Promise.all([
-          getPatientDetails(id),
-          getPatientQR(id)
-        ]);
-        setPatientData(details);
-        setQRData(qr.qr_code);
-      } else {
-        const [details, qr] = await Promise.all([
-          getPatientDetails(patientId),
-          getPatientQR(patientId)
-        ]);
-        setPatientData(details);
-        setQRData(qr.qr_code);
-      }
+      const id = patientId || (await getMyPatientProfile()).patient_id;
+      if (!patientId) setPatientId(id);
+
+      const [details, qr] = await Promise.all([
+        getPatientDetails(id),
+        getPatientQR(id)
+      ]);
+      setPatientData(details);
+      setQRData(qr.qr_code);
     } catch (error) {
-      // Silently ignore errors – do NOT redirect or clear token
       console.warn('Patient data fetch failed:', error.response?.status);
-      // Optionally, if you want to show an error to the user, you can set a toast here,
-      // but never navigate away or clear token.
     } finally {
       setLoading(false);
     }
   }, [patientId]);
 
-  // Initial data load
   useEffect(() => {
     fetchPatientData();
   }, [fetchPatientData]);
@@ -91,10 +88,95 @@ const PatientDashboard = () => {
     }
   });
 
+  const handlePrint = (prescription) => {
+    const opened = printPrescription(prescription, patientData);
+    if (!opened) {
+      setToast({ message: 'Please allow pop-ups to print or save as PDF.', type: 'warning' });
+    }
+  };
+
   if (loading) return <LoadingSpinner message="Loading your health records..." />;
 
+  const prescriptions = patientData?.prescriptions || [];
+  const activePrescriptions = prescriptions.filter((p) => !p.is_dispensed);
+
+  const renderPrescriptionCard = (prescription) => (
+    <div
+      key={prescription.id}
+      className="glass p-4 sm:p-5 space-y-3 hover:bg-white/10 transition-all"
+    >
+      <div className="flex flex-wrap justify-between items-start gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <Pill className="w-4 h-4 text-blue-400 flex-shrink-0" />
+            <h4 className="font-bold text-white text-base sm:text-lg truncate">
+              {prescription.diagnosis}
+            </h4>
+          </div>
+          <p className="text-xs text-white/45 mt-1">
+            {prescription.created_at
+              ? new Date(prescription.created_at).toLocaleDateString('en-IN', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
+                })
+              : 'Date unavailable'}
+            {prescription.doctor_name ? ` • ${prescription.doctor_name}` : ''}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span
+            className={`badge-glass text-xs ${
+              prescription.is_dispensed ? 'badge-glass-success' : 'badge-glass-warning'
+            }`}
+          >
+            {prescription.is_dispensed ? 'Dispensed' : 'Active'}
+          </span>
+          <button
+            type="button"
+            onClick={() => handlePrint(prescription)}
+            title="Print / Save as PDF"
+            className="btn-glass py-1.5 px-3 text-xs"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Print / PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        {prescription.items?.map((item, idx) => (
+          <div
+            key={item.id || idx}
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm"
+          >
+            <span className="font-semibold text-white">{item.medicine}</span>
+            <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-white/55">
+              <span>{item.dosage || 'As prescribed'}</span>
+              {item.duration && <span>• {item.duration}</span>}
+              {item.quantity && <span className="text-teal-300 font-medium">• {item.quantity} units</span>}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/35">
+        <div className="flex items-center gap-1.5 font-mono truncate min-w-0">
+          <Shield className="w-3 h-3 text-emerald-400 flex-shrink-0" />
+          <span className="truncate">Hash: {prescription.current_hash?.substring(0, 22)}...</span>
+        </div>
+        {prescription.doctor_license_number && (
+          <span className="font-mono text-white/40">
+            Lic: {prescription.doctor_license_number}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen relative z-10">
       <Navbar />
       {toast && <Toast {...toast} onClose={() => setToast(null)} />}
       <ChainVerifyModal
@@ -103,73 +185,128 @@ const PatientDashboard = () => {
         patientId={patientId}
         patientName={patientData?.full_name}
       />
-      
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Welcome Section */}
-        <div className="animate-slide-up mb-8">
-          <div className="glass-card p-8">
-            <h1 className="text-3xl font-bold gradient-text mb-2">
-              Welcome, {patientData?.full_name || 'Patient'}
-            </h1>
-            <p className="text-gray-600">Your medical records are secured with blockchain technology</p>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {/* Header Card */}
+        <div className="mb-6 sm:mb-8">
+          <div className="glass-gradient-border p-5 sm:p-8 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="icon-container-blue">
+                    <User className="w-6 h-6 text-blue-400" />
+                  </div>
+                  <div className="badge-glass-success">
+                    <ShieldCheck className="w-3 h-3" />
+                    Secured Records
+                  </div>
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-bold text-white">
+                  Welcome, {patientData?.full_name || 'Patient'}
+                </h1>
+                <p className="text-sm text-white/50 mt-1">
+                  Your tamper-evident health records &amp; digital prescriptions
+                </p>
+              </div>
+
+              <div className="flex gap-3">
+                <div className="glass p-3.5 sm:p-4 text-center min-w-[96px]">
+                  <p className="text-2xl font-bold text-white">{prescriptions.length}</p>
+                  <p className="text-xs text-white/50">Total Rx</p>
+                </div>
+                <div className="glass p-3.5 sm:p-4 text-center min-w-[96px]">
+                  <p className="text-2xl font-bold text-amber-300">{activePrescriptions.length}</p>
+                  <p className="text-xs text-white/50">Active</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Left Column - QR & Info */}
           <div className="space-y-6">
-            <QRDisplay qrData={qrData || 'MEDLOCKER_PATIENT_1'} patientName={patientData?.full_name} />
-            
-            <div className="glass-card p-6">
-              <h3 className="text-lg font-semibold text-gray-800 mb-4">Personal Information</h3>
-              <div className="space-y-3">
-                <div className="flex items-center space-x-3 text-sm">
-                  <Calendar className="w-4 h-4 text-primary-500" />
-                  <span className="text-gray-600">DOB: {patientData?.dob || 'N/A'}</span>
+            <QRDisplay qrData={qrData || `patient_${patientId || 1}`} patientName={patientData?.full_name} />
+
+            <div className="glass-gradient-border p-5 sm:p-6">
+              <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                <Activity className="w-5 h-5 text-blue-400" />
+                Personal Information
+              </h3>
+              <div className="space-y-3 text-sm">
+                <div className="flex items-center gap-3 bg-white/5 rounded-xl p-3 border border-white/10">
+                  <Calendar className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                  <span className="text-white/50">DOB:</span>
+                  <span className="text-white font-medium ml-auto">{patientData?.dob || 'Not set'}</span>
                 </div>
-                <div className="flex items-center space-x-3 text-sm">
-                  <Activity className="w-4 h-4 text-medical-teal" />
-                  <span className="text-gray-600">Blood Group: {patientData?.blood_group || 'N/A'}</span>
+                <div className="flex items-center gap-3 bg-white/5 rounded-xl p-3 border border-white/10">
+                  <User className="w-4 h-4 text-purple-400 flex-shrink-0" />
+                  <span className="text-white/50">Gender:</span>
+                  <span className="text-white font-medium ml-auto">{patientData?.gender || 'Not set'}</span>
                 </div>
-                <div className="flex items-center space-x-3 text-sm">
-                  <AlertCircle className="w-4 h-4 text-yellow-500" />
-                  <span className="text-gray-600">Allergies: {patientData?.allergies || 'None'}</span>
+                <div className="flex items-center gap-3 bg-white/5 rounded-xl p-3 border border-white/10">
+                  <Activity className="w-4 h-4 text-teal-400 flex-shrink-0" />
+                  <span className="text-white/50">Blood Group:</span>
+                  <span className="text-white font-medium ml-auto">{patientData?.blood_group || 'Not set'}</span>
+                </div>
+                <div className="flex items-center gap-3 bg-white/5 rounded-xl p-3 border border-white/10">
+                  <AlertCircle className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                  <span className="text-white/50">Allergies:</span>
+                  <span className="text-white font-medium ml-auto truncate max-w-[55%]">
+                    {patientData?.allergies || 'None'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 bg-white/5 rounded-xl p-3 border border-white/10">
+                  <Phone className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                  <span className="text-white/50">Emergency:</span>
+                  <span className="text-white font-medium ml-auto truncate max-w-[55%]">
+                    {patientData?.emergency_contact || 'Not set'}
+                  </span>
                 </div>
               </div>
+              <p className="text-[11px] text-white/35 mt-4 text-center">
+                Update anytime from top-right Profile → Settings
+              </p>
             </div>
           </div>
 
           {/* Right Column - Medical History */}
           <div className="lg:col-span-2">
-            <div className="glass-card p-6">
-              {/* Tabs */}
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-6 border-b border-gray-200 pb-1">
-                <div className="flex space-x-4">
+            <div className="glass-strong p-5 sm:p-6">
+              {/* Tabs + Verify Chain */}
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-white/10">
+                <div className="flex gap-2">
                   <button
+                    type="button"
                     onClick={() => setActiveTab('history')}
-                    className={`pb-3 px-4 text-sm font-medium transition-all duration-300 ${
+                    className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all ${
                       activeTab === 'history'
-                        ? 'text-primary-600 border-b-2 border-primary-600'
-                        : 'text-gray-500 hover:text-gray-700'
+                        ? 'bg-gradient-to-r from-blue-500/70 to-purple-500/70 text-white border border-white/25'
+                        : 'bg-white/5 text-white/55 hover:bg-white/10 border border-white/10'
                     }`}
                   >
                     Medical History
                   </button>
                   <button
+                    type="button"
                     onClick={() => setActiveTab('prescriptions')}
-                    className={`pb-3 px-4 text-sm font-medium transition-all duration-300 ${
+                    className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all ${
                       activeTab === 'prescriptions'
-                        ? 'text-primary-600 border-b-2 border-primary-600'
-                        : 'text-gray-500 hover:text-gray-700'
+                        ? 'bg-gradient-to-r from-blue-500/70 to-purple-500/70 text-white border border-white/25'
+                        : 'bg-white/5 text-white/55 hover:bg-white/10 border border-white/10'
                     }`}
                   >
-                    Active Prescriptions
+                    Active ({activePrescriptions.length})
                   </button>
                 </div>
+
                 <button
                   type="button"
                   onClick={() => setVerifyOpen(true)}
-                  className="mb-2 btn-glass py-1.5 px-3 text-xs border-emerald-400/35 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300"
+                  className="btn-glass py-2 px-3.5 text-xs border-emerald-400/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300"
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Verify Chain
@@ -179,50 +316,15 @@ const PatientDashboard = () => {
               {/* Content */}
               {activeTab === 'history' && (
                 <div className="space-y-4">
-                  {patientData?.prescriptions?.map((prescription, index) => (
-                    <div key={index} className="bg-gray-50 rounded-xl p-4 hover:shadow-md transition-all duration-300">
-                      <div className="flex justify-between items-start mb-3">
-                        <div>
-                          <h4 className="font-semibold text-gray-800">{prescription.diagnosis}</h4>
-                          <p className="text-sm text-gray-500 mt-1">
-                            Prescribed on: {new Date(prescription.created_at).toLocaleDateString()}
-                          </p>
-                        </div>
-                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          prescription.is_dispensed
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-yellow-100 text-yellow-700'
-                        }`}>
-                          {prescription.is_dispensed ? 'Dispensed' : 'Active'}
-                        </span>
-                      </div>
-                      
-                      <div className="space-y-2">
-                        {prescription.items?.map((item, idx) => (
-                          <div key={idx} className="flex items-center justify-between bg-white rounded-lg p-3">
-                            <span className="font-medium text-gray-700">{item.medicine}</span>
-                            <div className="flex space-x-4 text-sm text-gray-500">
-                              <span>{item.dosage}</span>
-                              <span>{item.duration}</span>
-                              <span>{item.quantity} units</span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                  {prescriptions.map(renderPrescriptionCard)}
 
-                      <div className="mt-3 pt-3 border-t border-gray-200">
-                        <div className="flex items-center space-x-2 text-xs text-gray-400">
-                          <FileText className="w-3 h-3" />
-                          <span className="font-mono">Hash: {prescription.current_hash?.substring(0, 20)}...</span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                  
-                  {(!patientData?.prescriptions || patientData.prescriptions.length === 0) && (
-                    <div className="text-center py-8 text-gray-500">
-                      <FileText className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-                      <p>No medical history found</p>
+                  {prescriptions.length === 0 && (
+                    <div className="text-center py-14 text-white/35">
+                      <FileText className="w-12 h-12 mx-auto mb-3 text-white/15" />
+                      <p className="font-medium">No medical history found</p>
+                      <p className="text-xs text-white/25 mt-1">
+                        Share your QR code with a verified doctor to receive digital prescriptions.
+                      </p>
                     </div>
                   )}
                 </div>
@@ -230,31 +332,15 @@ const PatientDashboard = () => {
 
               {activeTab === 'prescriptions' && (
                 <div className="space-y-4">
-                  {patientData?.prescriptions
-                    ?.filter(p => !p.is_dispensed)
-                    .map((prescription, index) => (
-                      <div key={index} className="bg-blue-50 rounded-xl p-4 border border-blue-100">
-                        <div className="flex items-center space-x-3 mb-3">
-                          <Clock className="w-5 h-5 text-blue-600" />
-                          <h4 className="font-semibold text-blue-900">{prescription.diagnosis}</h4>
-                        </div>
-                        <div className="space-y-2">
-                          {prescription.items?.map((item, idx) => (
-                            <div key={idx} className="bg-white rounded-lg p-3">
-                              <div className="font-medium text-gray-800">{item.medicine}</div>
-                              <div className="text-sm text-gray-500 mt-1">
-                                {item.dosage} • {item.duration} • {item.quantity} units
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  
-                  {patientData?.prescriptions?.filter(p => !p.is_dispensed).length === 0 && (
-                    <div className="text-center py-8 text-gray-500">
-                      <Activity className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-                      <p>No active prescriptions</p>
+                  {activePrescriptions.map(renderPrescriptionCard)}
+
+                  {activePrescriptions.length === 0 && (
+                    <div className="text-center py-14 text-white/35">
+                      <Clock className="w-12 h-12 mx-auto mb-3 text-white/15" />
+                      <p className="font-medium">No active prescriptions</p>
+                      <p className="text-xs text-white/25 mt-1">
+                        All prescriptions have been dispensed.
+                      </p>
                     </div>
                   )}
                 </div>

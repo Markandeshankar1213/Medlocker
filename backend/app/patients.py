@@ -9,7 +9,12 @@ from pymongo.database import Database
 from app.ai import generate_text, is_valid_ai_summary
 from app.auth import get_current_user, is_user_approved
 from app.database import get_db, get_next_id
-from app.models import PATIENTS_COLLECTION, PRESCRIPTIONS_COLLECTION
+from app.models import (
+    DOCTORS_COLLECTION,
+    PATIENTS_COLLECTION,
+    PRESCRIPTIONS_COLLECTION,
+    USERS_COLLECTION,
+)
 from app.schemas import PatientCreate, PatientResponse, QRResponse, SummaryResponse
 from app.utils import generate_patient_qr_code
 
@@ -201,8 +206,28 @@ def get_patient(
         .find({"patient_id": patient_id}, {"_id": 0})
         .sort("created_at", DESCENDING)
     )
+
+    # Batch-fetch prescribing doctor & user info (zero N+1 queries)
+    doctor_ids = list({p.get("doctor_id") for p in prescriptions if p.get("doctor_id") is not None})
+    doctors_by_id = {}
+    users_by_id = {}
+    if doctor_ids:
+        docs = list(db[DOCTORS_COLLECTION].find({"id": {"$in": doctor_ids}}, {"_id": 0}))
+        doctors_by_id = {d["id"]: d for d in docs}
+        user_ids = list({d.get("user_id") for d in docs if d.get("user_id") is not None})
+        if user_ids:
+            users = list(
+                db[USERS_COLLECTION].find(
+                    {"id": {"$in": user_ids}},
+                    {"_id": 0, "id": 1, "name": 1, "license_number": 1},
+                )
+            )
+            users_by_id = {u["id"]: u for u in users}
+
     presc_list = []
     for p in prescriptions:
+        doc_info = doctors_by_id.get(p.get("doctor_id"), {})
+        doc_user = users_by_id.get(doc_info.get("user_id"), {})
         presc_list.append({
             "id": p["id"],
             "diagnosis": p["diagnosis"],
@@ -211,6 +236,10 @@ def get_patient(
             "previous_hash": p.get("previous_hash"),
             "is_dispensed": p.get("is_dispensed", False),
             "items": p.get("items", []),
+            "doctor_name": doc_user.get("name") or "Verified Doctor",
+            "doctor_specialization": doc_info.get("specialization") or "",
+            "hospital_name": doc_info.get("hospital_name") or "",
+            "doctor_license_number": doc_user.get("license_number") or "",
         })
 
     return {
