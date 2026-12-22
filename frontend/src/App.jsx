@@ -9,6 +9,7 @@ import PharmacyDashboard from './pages/PharmacyDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import PendingVerification from './pages/PendingVerification';
 import AppUpdatePrompt from './components/AppUpdatePrompt';
+import SplashScreen from './components/SplashScreen';
 
 function ProtectedRoute({ children, allowedRole, requireApproved = true }) {
   const token = sessionStorage.getItem('access_token');
@@ -34,6 +35,7 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 function App() {
   const routes = (
     <BrowserRouter>
+      <SplashScreen />
       <AppUpdatePrompt />
       <Routes>
         <Route path="/" element={<Landing />} />

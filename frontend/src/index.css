@@ -485,6 +485,120 @@
   }
 
   /* ============================================
+     SPLASH LAUNCH ANIMATIONS
+     ============================================ */
+
+  @keyframes splashPop {
+    0% {
+      opacity: 0;
+      transform: scale(0.72);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes splashRing {
+    0% {
+      opacity: 0.65;
+      transform: scale(0.78);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.95);
+    }
+  }
+
+  @keyframes splashEkgDraw {
+    0% {
+      stroke-dashoffset: 260;
+      opacity: 0.2;
+    }
+    25% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+
+  @keyframes splashFadeUp {
+    0% {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes splashProgress {
+    0% {
+      width: 0%;
+    }
+    100% {
+      width: 100%;
+    }
+  }
+
+  @keyframes splashBorderShift {
+    0%, 100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  .splash-emblem {
+    background: linear-gradient(135deg, #38bdf8, #6366f1, #a855f7, #38bdf8);
+    background-size: 250% 250%;
+    animation: splashPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+               splashBorderShift 3s ease infinite;
+  }
+
+  .splash-ring {
+    position: absolute;
+    width: 112px;
+    height: 112px;
+    border-radius: 32px;
+    border: 1.5px solid rgba(96, 165, 250, 0.45);
+    animation: splashRing 1.7s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+
+  .splash-ring-2 {
+    animation-delay: 0.55s;
+    border-color: rgba(167, 139, 250, 0.38);
+  }
+
+  .splash-ekg-path {
+    stroke-dasharray: 260;
+    stroke-dashoffset: 260;
+    animation: splashEkgDraw 1.25s ease-out 0.2s forwards;
+  }
+
+  .splash-fade-up {
+    opacity: 0;
+    animation: splashFadeUp 0.55s ease-out 0.28s forwards;
+  }
+
+  .splash-fade-up-delay {
+    opacity: 0;
+    animation: splashFadeUp 0.55s ease-out 0.5s forwards;
+  }
+
+  .splash-progress {
+    animation: splashProgress 1.55s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  }
+
+  /* ============================================
      GRADIENTS
      ============================================ */
   
