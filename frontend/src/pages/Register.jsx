@@ -5,11 +5,13 @@ import { ALLOWED_IMAGE_TYPES, resizeImageToDataUrl } from '../utils/imageUtils';
 import {
   Mail,
   Lock,
+  Eye,
+  EyeOff,
   User,
   UserPlus,
   ArrowLeft,
+  ArrowRight,
   Shield,
-  Sparkles,
   CheckCircle2,
   Stethoscope,
   FileBadge2,
@@ -39,6 +41,7 @@ const Register = () => {
     certificate_image: ''
   });
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [toast, setToast] = useState(null);
   const [step, setStep] = useState(location.state?.googleSignup ? 2 : 1);
 
@@ -189,19 +192,19 @@ const Register = () => {
 
       <div className="w-full max-w-lg">
         {/* Back */}
-        <Link to="/login" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 mb-6 group">
+        <Link to="/login" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 mb-4 group">
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span className="text-sm">Back to Login</span>
         </Link>
 
         <div className="glass-gradient-border">
-          <div className="p-6 sm:p-8">
+          <div className="p-5 sm:p-7">
             {/* Header */}
-            <div className="text-center mb-7">
-              <div className="icon-container-blue w-14 h-14 mx-auto mb-4">
-                <Stethoscope className="w-7 h-7 text-blue-600" />
+            <div className="text-center mb-5">
+              <div className="icon-container-blue w-12 h-12 mx-auto mb-3">
+                <Stethoscope className="w-6 h-6 text-blue-600" />
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-1.5">Join MedLocker</h2>
+              <h2 className="text-2xl font-bold text-slate-900 mb-1">Join MedLocker</h2>
               <p className="text-sm text-slate-500">
                 {step === 3
                   ? `Upload ${formData.role === 'doctor' ? 'medical' : 'pharmacy'} verification proof`
@@ -242,7 +245,7 @@ const Register = () => {
             )}
 
             {/* Progress */}
-            <div className="flex items-center justify-center gap-3 mb-7">
+            <div className="flex items-center justify-center gap-3 mb-5">
               {Array.from({ length: totalSteps }, (_, i) => i + 1).map((s) => (
                 <div key={s} className="flex items-center gap-3">
                   <div
@@ -284,14 +287,14 @@ const Register = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2 ml-1">Email</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5 ml-1">Email Address</label>
                     <div className="relative">
                       <Mail className="absolute left-4 top-3.5 w-5 h-5 text-slate-400" />
                       <input
                         type="email"
                         required
                         className="input-glass input-glass-icon"
-                        placeholder="Please enter your email"
+                        placeholder="Enter your email"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       />
@@ -299,30 +302,38 @@ const Register = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2 ml-1">Password</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5 ml-1">Password</label>
                     <div className="relative">
                       <Lock className="absolute left-4 top-3.5 w-5 h-5 text-slate-400" />
                       <input
-                        type="password"
+                        type={showPassword ? 'text' : 'password'}
                         required
-                        className="input-glass input-glass-icon"
+                        className="input-glass input-glass-icon pr-11"
                         placeholder="Min. 6 characters"
                         value={formData.password}
                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700 transition-colors"
+                      >
+                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      </button>
                     </div>
-                    <p className="text-xs text-slate-400 mt-2 ml-1">Must be at least 6 characters</p>
+                    <p className="text-xs text-slate-500 mt-1.5 ml-1">Must be at least 6 characters</p>
                   </div>
 
                   <button
                     key="step1-continue"
                     type="button"
                     onClick={handleNextFromStep1}
-                    className="btn-glass-primary w-full py-3.5 text-base group"
+                    className="btn-glass-primary w-full py-3 text-base group"
                   >
                     <span className="flex items-center justify-center gap-2">
                       Continue
-                      <Sparkles className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </button>
 
@@ -565,7 +576,7 @@ const Register = () => {
           </div>
         </div>
 
-        <p className="text-center text-slate-400 text-xs mt-5 flex items-center justify-center gap-2">
+        <p className="text-center text-slate-500 text-xs mt-4 flex items-center justify-center gap-2">
           <Shield className="w-3 h-3" />
           Protected with admin verification &amp; encrypted security
         </p>

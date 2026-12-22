@@ -14,6 +14,13 @@ import {
 import InstallAppButton from '../components/InstallAppButton';
 
 const Landing = () => {
+  const ICON_CONTAINER_CLASS = {
+    blue: 'icon-container-blue',
+    purple: 'icon-container-purple',
+    pink: 'icon-container-pink',
+    green: 'icon-container-green'
+  };
+
   const features = [
     {
       icon: Shield,
@@ -151,7 +158,7 @@ const Landing = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {features.map((feature) => (
             <div key={feature.title} className="glass-gradient-border p-6 hover:border-slate-300 transition-colors">
-              <div className={`icon-container-${feature.color} w-fit mb-5`}>
+              <div className={`${ICON_CONTAINER_CLASS[feature.color] || 'icon-container-blue'} w-fit mb-5`}>
                 <feature.icon className="w-5 h-5" />
               </div>
               <h4 className="text-lg font-bold text-slate-900 mb-2">{feature.title}</h4>

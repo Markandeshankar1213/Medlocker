@@ -5,9 +5,10 @@ import {
   Stethoscope,
   Mail,
   Lock,
+  Eye,
+  EyeOff,
   LogIn,
   Shield,
-  ArrowRight,
   ArrowLeft,
   UserPlus
 } from 'lucide-react';
@@ -21,6 +22,7 @@ const Login = () => {
     password: ''
   });
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [toast, setToast] = useState(null);
 
   const handleSubmit = async (e) => {
@@ -108,14 +110,22 @@ const Login = () => {
                 <div className="relative">
                   <Lock className="absolute left-4 top-3.5 w-5 h-5 text-slate-500 z-10 pointer-events-none" />
                   <input
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     required
                     autoComplete="current-password"
-                    className="input-glass input-glass-icon"
+                    className="input-glass input-glass-icon pr-11"
                     placeholder="Enter your password"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700 transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
                 </div>
               </div>
 
@@ -132,7 +142,6 @@ const Login = () => {
                     <>
                       <LogIn className="w-5 h-5" />
                       Sign In
-                      <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     </>
                   )}
                 </span>
@@ -160,7 +169,7 @@ const Login = () => {
         </div>
 
         {/* Footer */}
-        <p className="text-center text-slate-400 text-xs mt-5 flex items-center justify-center gap-1.5">
+        <p className="text-center text-slate-500 text-xs mt-5 flex items-center justify-center gap-1.5">
           <Shield className="w-3.5 h-3.5" />
           Protected with encrypted authentication &amp; role-based access
         </p>
