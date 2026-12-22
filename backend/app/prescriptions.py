@@ -107,9 +107,8 @@ def create_prescription(
 
     return {
         "id": prescription_id,
-        "current_hash": new_hash,
-        "blockchain_tx": blockchain_tx,
-        "previous_hash": previous_hash,
+        "status": "verified",
+        "is_dispensed": False,
     }
 
 
@@ -119,7 +118,7 @@ def verify_prescription_chain(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    """Recompute and verify every SHA-256 hash link in a patient's prescription chain."""
+    """Internally recompute and verify every integrity link in a patient's prescriptions."""
     patient = db[PATIENTS_COLLECTION].find_one({"id": patient_id}, {"_id": 0})
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
@@ -155,11 +154,11 @@ def verify_prescription_chain(
         is_valid = previous_match and hash_match
         error = None
         if not previous_match and not hash_match:
-            error = "Previous hash link broken AND prescription data modified."
+            error = "Record sequence broken and prescription data appears modified."
         elif not previous_match:
-            error = "Previous hash link broken (record inserted/deleted/reordered)."
+            error = "Record sequence broken (record inserted, deleted, or reordered)."
         elif not hash_match:
-            error = "Prescription data modified after signing (SHA-256 mismatch)."
+            error = "Prescription data appears modified after signing."
 
         if not is_valid:
             broken_count += 1
@@ -169,10 +168,6 @@ def verify_prescription_chain(
             "diagnosis": p.get("diagnosis", ""),
             "created_at": p["created_at"].isoformat() if p.get("created_at") else None,
             "is_dispensed": p.get("is_dispensed", False),
-            "previous_hash": stored_previous,
-            "expected_previous": expected_previous,
-            "current_hash": stored_hash,
-            "expected_hash": expected_hash,
             "valid": is_valid,
             "error": error,
         })

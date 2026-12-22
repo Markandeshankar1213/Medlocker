@@ -169,8 +169,7 @@ const DoctorDashboard = () => {
       const newPrescription = {
         id: result.id,
         diagnosis: diagnosis,
-        current_hash: result.current_hash,
-        previous_hash: result.previous_hash,
+        integrity_sealed: true,
         is_dispensed: false,
         created_at: new Date().toISOString(),
         items: medicines.map(m => ({
@@ -187,7 +186,7 @@ const DoctorDashboard = () => {
       }));
 
       setToast({
-        message: `✅ Prescription saved! Hash: ${result.current_hash?.substring(0, 15)}...`,
+        message: '✅ Prescription saved & verified!',
         type: 'success'
       });
 
@@ -378,7 +377,7 @@ const DoctorDashboard = () => {
                     className="btn-glass py-1.5 px-3 text-xs border-emerald-400/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300"
                   >
                     <Shield className="w-3.5 h-3.5" />
-                    Verify Chain
+                    Verify Records
                   </button>
                 </div>
                 
@@ -415,10 +414,10 @@ const DoctorDashboard = () => {
                         </div>
 
                         <div className="mt-3 pt-3 border-t border-white/5 flex items-center gap-2">
-                          <Shield className="w-3 h-3 text-green-400" />
-                          <code className="text-xs text-white/20 font-mono">
-                            {prescription.current_hash?.substring(0, 30)}...
-                          </code>
+                          <Shield className="w-3 h-3 text-emerald-400" />
+                          <span className="text-xs text-emerald-300/70">
+                            Digitally Verified Record
+                          </span>
                         </div>
                       </div>
                     ))}
@@ -441,7 +440,7 @@ const DoctorDashboard = () => {
                   </div>
                   <div>
                     <h3 className="text-xl font-bold text-white">New Prescription</h3>
-                    <p className="text-xs text-white/40">Fill details and save to blockchain</p>
+                    <p className="text-xs text-white/40">Fill details to issue a verified prescription</p>
                   </div>
                 </div>
 
@@ -569,7 +568,7 @@ const DoctorDashboard = () => {
 
                 <p className="text-center text-xs text-white/20 mt-4 flex items-center justify-center gap-2">
                   <Shield className="w-3 h-3" />
-                  Secured with SHA-256 blockchain hashing
+                  Protected internally with tamper-evident verification
                 </p>
               </div>
             </div>

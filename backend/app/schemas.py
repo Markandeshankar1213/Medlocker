@@ -75,8 +75,6 @@ class PrescriptionResponse(BaseModel):
     doctor_id: int
     diagnosis: str
     created_at: datetime
-    current_hash: str
-    previous_hash: Optional[str]
     is_dispensed: bool
     items: List[PrescriptionItemResponse]
 
@@ -87,7 +85,7 @@ class DispenseRequest(BaseModel):
 
 class DispenseResponse(BaseModel):
     status: str
-    tx_hash: str
+    prescription_id: int
 
 # QR
 class QRResponse(BaseModel):

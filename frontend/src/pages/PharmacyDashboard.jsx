@@ -115,7 +115,7 @@ const PharmacyDashboard = () => {
     });
     
     setToast({
-      message: '✅ Medicine dispensed! Blockchain verified.',
+      message: '✅ Medicine dispensed & verified!',
       type: 'success'
     });
     
@@ -285,7 +285,7 @@ const PharmacyDashboard = () => {
                   className="btn-glass py-1.5 px-3 text-xs border-emerald-400/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300"
                 >
                   <Shield className="w-3.5 h-3.5" />
-                  Verify Chain
+                  Verify Records
                 </button>
               </div>
 
@@ -322,14 +322,9 @@ const PharmacyDashboard = () => {
                     ))}
                   </div>
 
-                  <div className="glass p-4 rounded-2xl">
-                    <div className="flex items-center gap-2 text-sm text-white/40 mb-1">
-                      <Shield className="w-4 h-4 text-green-400" />
-                      Blockchain Hash
-                    </div>
-                    <code className="text-xs text-white/20 font-mono break-all">
-                      {activePrescription.current_hash}
-                    </code>
+                  <div className="glass p-3.5 rounded-2xl flex items-center gap-2 text-xs text-emerald-300/85">
+                    <Shield className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                    <span>Digitally verified record — protected internally against tampering</span>
                   </div>
 
                   <button

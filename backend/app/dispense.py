@@ -31,7 +31,7 @@ def dispense_prescription(
     prescription = db[PRESCRIPTIONS_COLLECTION].find_one_and_update(
         {"id": data.prescription_id, "is_dispensed": False},
         {"$set": {"is_dispensed": True}},
-        projection={"_id": 0, "id": 1, "patient_id": 1, "current_hash": 1},
+        projection={"_id": 0, "id": 1, "patient_id": 1},
         return_document=ReturnDocument.AFTER,
     )
     if not prescription:
@@ -64,5 +64,5 @@ def dispense_prescription(
 
     return {
         "status": "dispensed",
-        "tx_hash": prescription["current_hash"],
+        "prescription_id": prescription["id"],
     }

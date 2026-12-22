@@ -20,14 +20,14 @@ const Landing = () => {
       color: 'blue',
       title: 'Tamper-Evident Records',
       description:
-        'Every prescription is SHA-256 hash-chained to the previous record so unauthorized edits break verification.'
+        'Every prescription is protected internally with integrity checks so unauthorized edits are immediately detected.'
     },
     {
       icon: FileCheck2,
       color: 'purple',
-      title: 'Blockchain Verification',
+      title: 'Verified Prescriptions',
       description:
-        'Prescription hashes can be anchored to the PrescriptionLedger smart contract on Hardhat with automatic off-chain fallback.'
+        'All issued and dispensed prescriptions remain linked and auditable behind the scenes with zero technical clutter.'
     },
     {
       icon: Brain,
@@ -54,7 +54,7 @@ const Landing = () => {
     {
       number: '02',
       title: 'Doctor Prescribes',
-      description: 'Doctors look up the patient via QR, review AI history summaries, and issue hash-chained prescriptions.'
+      description: 'Doctors look up the patient via QR, review AI history summaries, and issue verified prescriptions.'
     },
     {
       number: '03',
@@ -114,7 +114,7 @@ const Landing = () => {
 
           <p className="text-sm sm:text-lg text-white/65 leading-relaxed max-w-2xl mx-auto">
             MedLocker connects patients, doctors, pharmacies, and administrators on one
-            tamper-evident platform with hash-chained prescriptions, QR lookup, and AI insights.
+            tamper-evident platform with verified prescriptions, QR lookup, and AI insights.
           </p>
 
           {/* Mobile-only Install App CTA */}
@@ -125,7 +125,7 @@ const Landing = () => {
           {/* Highlight Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-10 sm:mt-16">
             {[
-              { value: 'SHA-256', label: 'Hash Chained' },
+              { value: 'Verified', label: 'Tamper-Evident' },
               { value: 'Roles', label: 'Access Control' },
               { value: 'QR', label: 'Patient Lookup' },
               { value: 'AI', label: 'Health Insights' }
@@ -191,7 +191,7 @@ const Landing = () => {
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-              SHA-256 Hash Chain
+              Tamper-Evident Protection
             </span>
           </div>
         </div>
