@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 import { useNavigate } from 'react-router-dom';
 import { googleAuth, getCurrentUser } from '../api/auth';
@@ -12,6 +13,26 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
  */
 const GoogleAuthButton = ({ onError, onNewUser, label = 'continue_with' }) => {
   const navigate = useNavigate();
+  const containerRef = useRef(null);
+  const [buttonWidth, setButtonWidth] = useState(280);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      const w = Math.floor(el.getBoundingClientRect().width);
+      if (w > 0) {
+        // Google button supports 200px - 400px
+        setButtonWidth(Math.max(200, Math.min(400, w)));
+      }
+    };
+
+    updateWidth();
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   if (!GOOGLE_CLIENT_ID) return null;
 
@@ -56,22 +77,22 @@ const GoogleAuthButton = ({ onError, onNewUser, label = 'continue_with' }) => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 w-full">
       <div className="flex items-center gap-3">
         <div className="flex-1 h-px bg-white/10" />
         <span className="text-xs text-white/40 uppercase tracking-wider">or</span>
         <div className="flex-1 h-px bg-white/10" />
       </div>
 
-      <div className="flex justify-center">
+      <div ref={containerRef} className="w-full flex justify-center overflow-hidden">
         <GoogleLogin
           onSuccess={handleSuccess}
           onError={() => onError?.('Google sign-in was cancelled or failed.')}
           theme="filled_black"
-          shape="pill"
+          shape="rectangular"
           size="large"
           text={label}
-          width="320"
+          width={String(buttonWidth)}
         />
       </div>
     </div>
