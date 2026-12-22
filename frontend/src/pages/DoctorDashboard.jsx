@@ -4,8 +4,9 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import Toast from '../components/Toast';
 import QRScannerModal from '../components/QRScannerModal';
 import ChainVerifyModal from '../components/ChainVerifyModal';
+import HealthCardModal from '../components/HealthCardModal';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
-import { getPatientDetails, getPatientSummary, lookupQR } from '../api/patient';
+import { getPatientDetails, getPatientQR, getPatientSummary, lookupQR } from '../api/patient';
 import { createPrescription } from '../api/prescription';
 import { findAllergyConflicts } from '../utils/allergyCheck';
 import { 
@@ -27,7 +28,8 @@ import {
   Calendar,
   Activity,
   Heart,
-  Zap
+  Zap,
+  CreditCard
 } from 'lucide-react';
 
 const DoctorDashboard = () => {
@@ -40,6 +42,24 @@ const DoctorDashboard = () => {
   const [currentPatientId, setCurrentPatientId] = useState(null);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [verifyOpen, setVerifyOpen] = useState(false);
+  const [healthCardOpen, setHealthCardOpen] = useState(false);
+  const [patientQRCode, setPatientQRCode] = useState('');
+  const [qrLoading, setQrLoading] = useState(false);
+
+  const openHealthCard = async () => {
+    if (!currentPatientId) return;
+    setHealthCardOpen(true);
+    setQrLoading(true);
+    try {
+      const res = await getPatientQR(currentPatientId);
+      setPatientQRCode(res.qr_code || '');
+    } catch {
+      setPatientQRCode('');
+      setToast({ message: 'Failed to load patient Health Card QR.', type: 'error' });
+    } finally {
+      setQrLoading(false);
+    }
+  };
   
   const [diagnosis, setDiagnosis] = useState('');
   const [medicines, setMedicines] = useState([
@@ -218,6 +238,19 @@ const DoctorDashboard = () => {
         patientId={currentPatientId}
         patientName={patientData?.full_name}
       />
+      <HealthCardModal
+        isOpen={healthCardOpen}
+        onClose={() => setHealthCardOpen(false)}
+        patient={patientData}
+        qrCode={patientQRCode}
+        loading={qrLoading}
+        onPopupBlocked={() =>
+          setToast({
+            message: 'Please allow pop-ups to print the Health Card.',
+            type: 'warning'
+          })
+        }
+      />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Header */}
@@ -338,9 +371,19 @@ const DoctorDashboard = () => {
                   </div>
                 )}
 
-                <div className="glass p-4 rounded-2xl">
-                  <p className="text-xs text-white/40 uppercase tracking-wider mb-1">Emergency Contact</p>
-                  <p className="text-white font-semibold">{patientData.emergency_contact || 'Not provided'}</p>
+                <div className="glass p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs text-white/40 uppercase tracking-wider mb-1">Emergency Contact</p>
+                    <p className="text-white font-semibold">{patientData.emergency_contact || 'Not provided'}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openHealthCard}
+                    className="btn-glass py-2 px-3.5 text-xs border-blue-400/35 bg-blue-500/10 hover:bg-blue-500/20 text-blue-200 self-start sm:self-center flex-shrink-0"
+                  >
+                    <CreditCard className="w-3.5 h-3.5" />
+                    Print Health Card
+                  </button>
                 </div>
               </div>
 

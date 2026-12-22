@@ -4,6 +4,7 @@ import QRDisplay from '../components/QRDisplay';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Toast from '../components/Toast';
 import ChainVerifyModal from '../components/ChainVerifyModal';
+import HealthCardModal from '../components/HealthCardModal';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getMyPatientProfile, getPatientDetails, getPatientQR } from '../api/patient';
 import { printPrescription } from '../utils/printPrescription';
@@ -29,6 +30,7 @@ const PatientDashboard = () => {
   const [patientId, setPatientId] = useState(null);
   const [toast, setToast] = useState(null);
   const [verifyOpen, setVerifyOpen] = useState(false);
+  const [healthCardOpen, setHealthCardOpen] = useState(false);
 
   const fetchPatientData = useCallback(async () => {
     try {
@@ -185,6 +187,18 @@ const PatientDashboard = () => {
         patientId={patientId}
         patientName={patientData?.full_name}
       />
+      <HealthCardModal
+        isOpen={healthCardOpen}
+        onClose={() => setHealthCardOpen(false)}
+        patient={patientData}
+        qrCode={qrData}
+        onPopupBlocked={() =>
+          setToast({
+            message: 'Please allow pop-ups to print your Health Card.',
+            type: 'warning'
+          })
+        }
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Header Card */}
@@ -229,7 +243,11 @@ const PatientDashboard = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Left Column - QR & Info */}
           <div className="space-y-6">
-            <QRDisplay qrData={qrData || `patient_${patientId || 1}`} patientName={patientData?.full_name} />
+            <QRDisplay
+              qrData={qrData}
+              patientName={patientData?.full_name}
+              onPrintCard={() => setHealthCardOpen(true)}
+            />
 
             <div className="glass-gradient-border p-5 sm:p-6">
               <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
