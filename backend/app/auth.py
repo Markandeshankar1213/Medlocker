@@ -25,7 +25,12 @@ load_dotenv()
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-SECRET_KEY = os.getenv("SECRET_KEY", "fallback-secret")
+_secret_env = os.getenv("SECRET_KEY", "").strip()
+if not _secret_env:
+    if os.getenv("RENDER") or os.getenv("ENVIRONMENT", "").lower() == "production":
+        raise RuntimeError("SECRET_KEY environment variable must be set in production.")
+    _secret_env = secrets.token_urlsafe(32)
+SECRET_KEY = _secret_env
 ALGORITHM = os.getenv("ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 120))
 
@@ -203,7 +208,8 @@ def register(
             f"New {data.role} verification request (license: {license_number})",
         )
         background_tasks.add_task(
-            manager.broadcast,
+            manager.send_to_roles,
+            ["admin"],
             {
                 "type": "verification_requested",
                 "user_id": user_id,
@@ -413,7 +419,8 @@ def resubmit_verification(
         f"Resubmitted {current_user['role']} certificate (license: {license_number})",
     )
     background_tasks.add_task(
-        manager.broadcast,
+        manager.send_to_roles,
+        ["admin"],
         {
             "type": "verification_requested",
             "user_id": current_user["id"],
@@ -571,7 +578,9 @@ def review_verification(
     )
 
     background_tasks.add_task(
-        manager.broadcast,
+        manager.send_to_user_and_roles,
+        user_id,
+        ["admin"],
         {
             "type": "verification_updated",
             "user_id": user_id,
@@ -773,7 +782,8 @@ def google_complete_signup(
             f"New Google {data.role} verification request (license: {license_number})",
         )
         background_tasks.add_task(
-            manager.broadcast,
+            manager.send_to_roles,
+            ["admin"],
             {
                 "type": "verification_requested",
                 "user_id": user_id,

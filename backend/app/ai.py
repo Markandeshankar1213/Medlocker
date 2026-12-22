@@ -3,8 +3,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+GENERIC_UNAVAILABLE_MSG = "AI summary is temporarily unavailable. Please try again later."
+
 PLACEHOLDER_PREFIXES = (
     "AI summary placeholder",
+    "AI summary is temporarily unavailable",
     "AI service temporarily unavailable",
     "Groq API key not set",
     "OpenAI API key not set",
@@ -31,10 +34,8 @@ def generate_text(prompt: str, model: str = None) -> str:
         else:  # default to gemini
             return _gemini_generate(prompt, model or os.getenv("GEMINI_MODEL", "gemini-2.5-flash"))
     except Exception as e:
-        status = getattr(getattr(e, "response", None), "status_code", None)
-        if status:
-            return f"AI service temporarily unavailable (HTTP {status})."
-        return f"AI service temporarily unavailable: {type(e).__name__}"
+        print(f"[AI ERROR] provider={provider} error={type(e).__name__}: {e}")
+        return GENERIC_UNAVAILABLE_MSG
 
 
 def _pick_gemini_model(httpx_mod, api_key: str) -> str | None:
@@ -75,7 +76,8 @@ def _gemini_generate(prompt: str, model: str = "gemini-2.5-flash") -> str:
     global _resolved_gemini_model
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key or api_key.startswith("your-"):
-        return "AI summary placeholder – configure GEMINI_API_KEY."
+        print("[AI WARNING] Missing GEMINI_API_KEY configuration.")
+        return GENERIC_UNAVAILABLE_MSG
 
     import httpx
 
@@ -96,7 +98,8 @@ def _gemini_generate(prompt: str, model: str = "gemini-2.5-flash") -> str:
 def _groq_generate(prompt: str, model: str) -> str:
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key or api_key.startswith("your-"):
-        return "Groq API key not set."
+        print("[AI WARNING] Missing GROQ_API_KEY configuration.")
+        return GENERIC_UNAVAILABLE_MSG
     from groq import Groq
     client = Groq(api_key=api_key)
     chat_completion = client.chat.completions.create(
@@ -110,7 +113,8 @@ def _groq_generate(prompt: str, model: str) -> str:
 def _openai_generate(prompt: str, model: str) -> str:
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key or api_key.startswith("your-"):
-        return "OpenAI API key not set."
+        print("[AI WARNING] Missing OPENAI_API_KEY configuration.")
+        return GENERIC_UNAVAILABLE_MSG
     import openai
     client = openai.OpenAI(api_key=api_key)
     response = client.chat.completions.create(

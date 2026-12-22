@@ -259,12 +259,22 @@ def get_patient_qr(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    patient = db[PATIENTS_COLLECTION].find_one({"id": patient_id}, {"_id": 0, "id": 1, "user_id": 1})
+    patient = db[PATIENTS_COLLECTION].find_one(
+        {"id": patient_id},
+        {"_id": 0, "id": 1, "user_id": 1, "qr_token": 1},
+    )
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
     _assert_can_access_patient(patient, current_user)
-    qr_str = generate_patient_qr_code(patient_id)
-    return {"qr_code": qr_str}
+
+    qr_token = patient.get("qr_token")
+    if not qr_token:
+        qr_token = generate_patient_qr_code(patient_id)
+        db[PATIENTS_COLLECTION].update_one(
+            {"id": patient_id},
+            {"$set": {"qr_token": qr_token}},
+        )
+    return {"qr_code": qr_token}
 
 
 class QRRequest(BaseModel):
@@ -285,15 +295,14 @@ def lookup_qr(
             detail=f"Your {current_user['role']} account is pending admin verification.",
         )
 
-    qr_string = data.qr_string
-    if not qr_string.startswith("patient_"):
+    qr_string = data.qr_string.strip()
+    if not qr_string.startswith("ml_") or len(qr_string) < 16:
         raise HTTPException(status_code=400, detail="Invalid QR code")
-    try:
-        patient_id = int(qr_string.split("_")[1])
-    except (IndexError, ValueError):
-        raise HTTPException(status_code=400, detail="Corrupted QR data")
 
-    patient = db[PATIENTS_COLLECTION].find_one({"id": patient_id}, {"_id": 0, "id": 1, "full_name": 1})
+    patient = db[PATIENTS_COLLECTION].find_one(
+        {"qr_token": qr_string},
+        {"_id": 0, "id": 1, "full_name": 1},
+    )
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
-    return {"patient_id": patient_id, "full_name": patient.get("full_name")}
+    return {"patient_id": patient["id"], "full_name": patient.get("full_name")}

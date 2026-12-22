@@ -34,7 +34,7 @@ const Landing = () => {
       color: 'pink',
       title: 'AI Health Summaries',
       description:
-        'Generate concise patient history summaries and public health insights with Groq, Gemini, or OpenAI.'
+        'Generate concise patient history summaries and public health insights automatically.'
     },
     {
       icon: QrCode,
@@ -103,7 +103,7 @@ const Landing = () => {
           <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-white/10 border border-white/15 mb-6 sm:mb-8">
             <Sparkles className="w-4 h-4 text-yellow-300 flex-shrink-0" />
             <span className="text-xs sm:text-sm text-white/90 font-medium">
-              Blockchain-Secured Prescriptions &amp; AI Summaries
+              Verified Digital Prescriptions &amp; AI Summaries
             </span>
           </div>
 

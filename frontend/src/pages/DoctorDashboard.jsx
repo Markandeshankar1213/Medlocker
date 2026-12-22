@@ -238,7 +238,7 @@ const DoctorDashboard = () => {
                   </div>
                 </div>
                 <h1 className="text-3xl font-bold text-white">Doctor Dashboard</h1>
-                <p className="text-white/50 mt-1">Secure prescription management with blockchain</p>
+                <p className="text-white/50 mt-1">Secure digital prescription management</p>
               </div>
               <div className="flex gap-3">
                 <div className="glass p-4 text-center min-w-[100px]">
@@ -355,7 +355,7 @@ const DoctorDashboard = () => {
                       </div>
                       <div>
                         <h3 className="text-lg font-bold text-white">AI Health Summary</h3>
-                        <p className="text-xs text-purple-300/60">Powered by Gemini AI</p>
+                        <p className="text-xs text-purple-300/60">Smart Clinical Summary</p>
                       </div>
                       <Sparkles className="w-4 h-4 text-purple-400 ml-auto animate-pulse" />
                     </div>

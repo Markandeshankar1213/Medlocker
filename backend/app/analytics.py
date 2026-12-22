@@ -4,7 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from pymongo import DESCENDING
 from pymongo.database import Database
 
-from app.ai import generate_text
+from app.ai import generate_text, is_valid_ai_summary
 from app.auth import get_current_user_role
 from app.database import db as mongo_db, get_db
 from app.models import AUDIT_LOGS_COLLECTION, PRESCRIPTIONS_COLLECTION
@@ -61,7 +61,7 @@ async def get_global_summary(
     try:
         with open("global_summary.txt", "r", encoding="utf-8") as f:
             cached = f.read().strip()
-            if cached and cached != "Global AI summary placeholder – configure GEMINI_API_KEY.":
+            if is_valid_ai_summary(cached):
                 return {"summary": cached}
     except FileNotFoundError:
         pass

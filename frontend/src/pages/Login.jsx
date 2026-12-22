@@ -163,7 +163,7 @@ const Login = () => {
         {/* Footer */}
         <p className="text-center text-white/25 text-xs mt-5 flex items-center justify-center gap-1.5">
           <Shield className="w-3.5 h-3.5" />
-          Protected with JWT authentication &amp; role-based access
+          Protected with encrypted authentication &amp; role-based access
         </p>
       </div>
     </div>

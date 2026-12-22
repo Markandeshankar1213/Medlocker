@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react';
 
-const getWebSocketUrl = (token) => {
+const getWebSocketUrl = () => {
   const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
   const wsBase = apiUrl.replace(/^http/, 'ws').replace(/\/$/, '');
-  return `${wsBase}/ws?token=${encodeURIComponent(token)}`;
+  return `${wsBase}/ws`;
 };
 
 /**
  * Subscribe to real-time backend prescription events over WebSocket.
- * Automatically reconnects if the connection drops.
+ * Authenticates via the first frame so access tokens are never sent in URL query strings.
  */
 const useRealtimeUpdates = (onEvent) => {
   const onEventRef = useRef(onEvent);
@@ -24,7 +24,13 @@ const useRealtimeUpdates = (onEvent) => {
 
     const connect = () => {
       if (!isMounted) return;
-      socket = new WebSocket(getWebSocketUrl(token));
+      socket = new WebSocket(getWebSocketUrl());
+
+      socket.onopen = () => {
+        if (socket?.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify({ type: 'auth', token }));
+        }
+      };
 
       socket.onmessage = (event) => {
         try {

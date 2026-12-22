@@ -94,14 +94,14 @@ def create_prescription(
     except Exception:
         blockchain_tx = f"offchain-{new_hash[:8]}"
 
-    # Notify connected Patient, Doctor, and Pharmacy clients in real time
+    # Notify only the owning patient and approved staff/admins (never include private diagnosis text)
     background_tasks.add_task(
-        manager.broadcast,
+        manager.send_prescription_event,
+        data.patient_id,
         {
             "type": "prescription_created",
             "patient_id": data.patient_id,
             "prescription_id": prescription_id,
-            "diagnosis": data.diagnosis,
         },
     )
 

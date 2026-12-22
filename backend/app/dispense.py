@@ -52,9 +52,10 @@ def dispense_prescription(
         f"Dispensed Rx #{prescription['id']} for Patient #{prescription['patient_id']} by {data.pharmacy_name}",
     )
 
-    # Notify connected Patient, Doctor, and Pharmacy clients in real time
+    # Notify only the owning patient and approved staff/admins in real time
     background_tasks.add_task(
-        manager.broadcast,
+        manager.send_prescription_event,
+        prescription["patient_id"],
         {
             "type": "prescription_dispensed",
             "patient_id": prescription["patient_id"],

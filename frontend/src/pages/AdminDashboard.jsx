@@ -129,7 +129,7 @@ const AdminDashboard = () => {
                 </h1>
                 <p className="text-sm text-white/50 mt-1">
                   {activeView === 'analytics'
-                    ? 'Disease surveillance & blockchain monitoring'
+                    ? 'Disease surveillance & integrity monitoring'
                     : activeView === 'verifications'
                       ? 'Review doctor & pharmacy license certificates'
                       : 'Tamper-evident timeline of clinical & admin actions'}
@@ -356,7 +356,7 @@ const AdminDashboard = () => {
                   </div>
                   <div>
                     <h3 className="text-lg font-bold text-white">AI Insights</h3>
-                    <p className="text-xs text-purple-300/60">Gemini AI Analysis</p>
+                    <p className="text-xs text-purple-300/60">Smart Health Analysis</p>
                   </div>
                   <Sparkles className="w-4 h-4 text-purple-400 ml-auto animate-pulse" />
                 </div>
@@ -375,7 +375,7 @@ const AdminDashboard = () => {
                   <div className="glass p-3 rounded-xl">
                     <div className="flex items-center gap-2 text-xs text-blue-400">
                       <Shield className="w-3 h-3" />
-                      Blockchain Verified Data
+                      Verified Record Data
                     </div>
                   </div>
                   <div className="glass p-3 rounded-xl">

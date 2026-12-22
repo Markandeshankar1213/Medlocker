@@ -22,7 +22,7 @@ def extract_json_from_llm_response(text: str) -> dict:
         return json.loads(match.group(0))
     raise ValueError("No JSON object found")
 
-def generate_patient_qr_code(patient_id: int) -> str:
-    """Generate a unique QR string for a patient."""
-    import uuid
-    return f"patient_{patient_id}_{uuid.uuid4().hex[:8]}"
+def generate_patient_qr_code(patient_id: int = 0) -> str:
+    """Generate a cryptographically random, unguessable QR token."""
+    import secrets
+    return f"ml_{secrets.token_urlsafe(16)}"

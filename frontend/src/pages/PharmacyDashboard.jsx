@@ -5,7 +5,7 @@ import Toast from '../components/Toast';
 import QRScannerModal from '../components/QRScannerModal';
 import ChainVerifyModal from '../components/ChainVerifyModal';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
-import { getPatientDetails } from '../api/patient';
+import { getPatientDetails, lookupQR } from '../api/patient';
 import { dispensePrescription } from '../api/pharmacy';
 import { 
   Search, 
@@ -78,10 +78,8 @@ const PharmacyDashboard = () => {
     setActivePrescription(null);
     
     try {
-      const patientId = query.includes('patient_') 
-        ? query.split('_')[1] 
-        : query;
-      
+      const { patient_id: patientId } = await lookupQR(query);
+
       const details = await getPatientDetails(patientId);
       setPatientData(details);
       

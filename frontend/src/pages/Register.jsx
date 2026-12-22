@@ -567,7 +567,7 @@ const Register = () => {
 
         <p className="text-center text-white/25 text-xs mt-5 flex items-center justify-center gap-2">
           <Shield className="w-3 h-3" />
-          Protected with admin verification &amp; JWT security
+          Protected with admin verification &amp; encrypted security
         </p>
       </div>
     </div>
