@@ -129,16 +129,16 @@ const AppUpdatePrompt = () => {
 
   return (
     <div className="fixed bottom-4 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[60] pb-[env(safe-area-inset-bottom)]">
-      <div className="glass-strong border border-blue-400/40 shadow-2xl p-4 sm:px-5 sm:py-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 sm:min-w-[420px] max-w-lg mx-auto">
+      <div className="glass-strong border border-blue-300 shadow-2xl p-4 sm:px-5 sm:py-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 sm:min-w-[420px] max-w-lg mx-auto">
         <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
-          <div className="p-2 rounded-xl bg-blue-500/20 border border-blue-400/30 flex-shrink-0">
-            <Sparkles className="w-4 h-4 text-blue-300" />
+          <div className="p-2 rounded-xl bg-blue-50 border border-blue-200 flex-shrink-0">
+            <Sparkles className="w-4 h-4 text-blue-600" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-white leading-tight">
+            <p className="text-sm font-semibold text-slate-900 leading-tight">
               New Update Available
             </p>
-            <p className="text-xs text-white/60 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               A fresh version of MedLocker is ready to install.
             </p>
           </div>
@@ -146,7 +146,7 @@ const AppUpdatePrompt = () => {
             type="button"
             onClick={() => setDismissed(true)}
             aria-label="Dismiss update prompt"
-            className="sm:hidden p-1 text-white/45 hover:text-white"
+            className="sm:hidden p-1 text-slate-500 hover:text-slate-900"
           >
             <X className="w-4 h-4" />
           </button>

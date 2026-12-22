@@ -98,19 +98,19 @@ const GoogleAuthButton = ({ onError, onNewUser, label = 'continue_with' }) => {
   return (
     <div className="space-y-4 w-full">
       <div className="flex items-center gap-3">
-        <div className="flex-1 h-px bg-white/10" />
-        <span className="text-xs text-white/40 uppercase tracking-wider">or</span>
-        <div className="flex-1 h-px bg-white/10" />
+        <div className="flex-1 h-px bg-slate-200" />
+        <span className="text-xs text-slate-500 uppercase tracking-wider">or</span>
+        <div className="flex-1 h-px bg-slate-200" />
       </div>
 
       <button
         type="button"
         onClick={() => triggerLogin()}
         disabled={loading}
-        className="w-full py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-[0.99] border border-white/15 hover:border-white/25 text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-3 transition-all backdrop-blur-md shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+        className="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-300 hover:border-slate-400 text-slate-800 font-semibold text-sm sm:text-base flex items-center justify-center gap-3 transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {loading ? (
-          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          <div className="w-5 h-5 border-2 border-slate-300 border-t-[#0f62fe] rounded-full animate-spin" />
         ) : (
           <>
             <GoogleIcon />

@@ -143,8 +143,8 @@ const AdminVerificationsPanel = ({ onPendingCountChange }) => {
               onClick={() => setFilter(tab.id)}
               className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all ${
                 filter === tab.id
-                  ? 'bg-gradient-to-r from-blue-500/70 to-purple-500/70 text-white border border-white/25'
-                  : 'bg-white/5 text-white/55 hover:bg-white/10 border border-white/10'
+                  ? 'bg-[#0f62fe] text-white border border-[#0f62fe] shadow-sm'
+                  : 'bg-slate-50 text-slate-500 hover:bg-slate-100 border border-slate-200'
               }`}
             >
               {tab.label}
@@ -165,14 +165,14 @@ const AdminVerificationsPanel = ({ onPendingCountChange }) => {
       {/* List */}
       {loading ? (
         <div className="glass-strong p-12 flex flex-col items-center justify-center">
-          <div className="w-10 h-10 rounded-full border-2 border-white/20 border-t-blue-400 animate-spin" />
-          <p className="text-sm text-white/45 mt-3">Loading verification requests...</p>
+          <div className="w-10 h-10 rounded-full border-2 border-slate-200 border-t-blue-400 animate-spin" />
+          <p className="text-sm text-slate-500 mt-3">Loading verification requests...</p>
         </div>
       ) : items.length === 0 ? (
         <div className="glass-strong p-12 text-center">
-          <ShieldCheck className="w-12 h-12 text-emerald-400/40 mx-auto mb-3" />
-          <h3 className="text-lg font-bold text-white/70">No {filter === 'all' ? '' : filter} requests</h3>
-          <p className="text-xs text-white/40 mt-1">
+          <ShieldCheck className="w-12 h-12 text-emerald-600/40 mx-auto mb-3" />
+          <h3 className="text-lg font-bold text-slate-700">No {filter === 'all' ? '' : filter} requests</h3>
+          <p className="text-xs text-slate-500 mt-1">
             New doctor &amp; pharmacy registrations will appear here in real time.
           </p>
         </div>
@@ -188,14 +188,14 @@ const AdminVerificationsPanel = ({ onPendingCountChange }) => {
                     }`}
                   >
                     {item.role === 'doctor' ? (
-                      <Stethoscope className="w-5 h-5 text-emerald-400" />
+                      <Stethoscope className="w-5 h-5 text-emerald-600" />
                     ) : (
-                      <Pill className="w-5 h-5 text-purple-400" />
+                      <Pill className="w-5 h-5 text-purple-600" />
                     )}
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-base sm:text-lg font-bold text-white truncate">{item.name}</h4>
-                    <p className="text-xs text-white/50 flex items-center gap-1 truncate">
+                    <h4 className="text-base sm:text-lg font-bold text-slate-900 truncate">{item.name}</h4>
+                    <p className="text-xs text-slate-500 flex items-center gap-1 truncate">
                       <Mail className="w-3 h-3 flex-shrink-0" />
                       {item.email}
                     </p>
@@ -210,23 +210,23 @@ const AdminVerificationsPanel = ({ onPendingCountChange }) => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-                  <p className="text-white/40 mb-0.5 flex items-center gap-1">
-                    <FileBadge2 className="w-3.5 h-3.5 text-blue-300" />
+                <div className="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                  <p className="text-slate-500 mb-0.5 flex items-center gap-1">
+                    <FileBadge2 className="w-3.5 h-3.5 text-blue-600" />
                     License / Reg. No.
                   </p>
-                  <p className="font-mono font-semibold text-white break-all">
+                  <p className="font-mono font-semibold text-slate-900 break-all">
                     {item.license_number || 'Legacy Account'}
                   </p>
                 </div>
 
                 {item.role === 'doctor' && (item.specialization || item.hospital_name) && (
-                  <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-                    <p className="text-white/40 mb-0.5 flex items-center gap-1">
-                      <Building2 className="w-3.5 h-3.5 text-emerald-300" />
+                  <div className="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                    <p className="text-slate-500 mb-0.5 flex items-center gap-1">
+                      <Building2 className="w-3.5 h-3.5 text-emerald-700" />
                       Practice
                     </p>
-                    <p className="font-medium text-white truncate">
+                    <p className="font-medium text-slate-900 truncate">
                       {[item.specialization, item.hospital_name].filter(Boolean).join(' • ')}
                     </p>
                   </div>
@@ -234,7 +234,7 @@ const AdminVerificationsPanel = ({ onPendingCountChange }) => {
               </div>
 
               {item.rejection_reason && (
-                <div className="text-xs px-3 py-2 rounded-xl bg-red-500/10 border border-red-400/25 text-red-200">
+                <div className="text-xs px-3 py-2 rounded-xl bg-red-50 border border-red-400/25 text-red-800">
                   <strong>Reason:</strong> {item.rejection_reason}
                 </div>
               )}
@@ -289,24 +289,24 @@ const AdminVerificationsPanel = ({ onPendingCountChange }) => {
           <div className="modal-glass max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-4">
               <div>
-                <h3 className="text-lg font-bold text-white">{previewUser.name}</h3>
-                <p className="text-xs text-white/50 capitalize">
+                <h3 className="text-lg font-bold text-slate-900">{previewUser.name}</h3>
+                <p className="text-xs text-slate-500 capitalize">
                   {previewUser.role} • License:{' '}
-                  <span className="font-mono text-blue-300">{previewUser.license_number}</span>
+                  <span className="font-mono text-blue-600">{previewUser.license_number}</span>
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewUser(null)}
-                className="p-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10"
+                className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="rounded-2xl overflow-hidden bg-slate-950 border border-white/15 mb-4 min-h-[240px] flex items-center justify-center">
+            <div className="rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 mb-4 min-h-[240px] flex items-center justify-center">
               {loadingDetail ? (
-                <div className="w-10 h-10 rounded-full border-2 border-white/20 border-t-blue-400 animate-spin" />
+                <div className="w-10 h-10 rounded-full border-2 border-slate-200 border-t-blue-400 animate-spin" />
               ) : previewUser.certificate_image ? (
                 <img
                   src={previewUser.certificate_image}
@@ -314,7 +314,7 @@ const AdminVerificationsPanel = ({ onPendingCountChange }) => {
                   className="w-full max-h-[60vh] object-contain"
                 />
               ) : (
-                <p className="text-sm text-white/40">No certificate image attached.</p>
+                <p className="text-sm text-slate-500">No certificate image attached.</p>
               )}
             </div>
 
@@ -323,7 +323,7 @@ const AdminVerificationsPanel = ({ onPendingCountChange }) => {
                 href="https://www.nmc.org.in/information-desk/indian-medical-register/"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-blue-300 hover:text-blue-200 mb-4"
+                className="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-700 mb-4"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 Cross-check on NMC Indian Medical Register
@@ -370,22 +370,22 @@ const AdminVerificationsPanel = ({ onPendingCountChange }) => {
           >
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-lg font-bold text-white">Reject Verification</h3>
-                <p className="text-xs text-white/50">
+                <h3 className="text-lg font-bold text-slate-900">Reject Verification</h3>
+                <p className="text-xs text-slate-500">
                   {rejectTarget.name} ({rejectTarget.role})
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setRejectTarget(null)}
-                className="p-1.5 rounded-xl text-white/50 hover:text-white hover:bg-white/10"
+                className="p-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                 Reason (shown to user so they can resubmit)
               </label>
               <textarea

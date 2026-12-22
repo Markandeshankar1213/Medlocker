@@ -63,7 +63,7 @@ const Login = () => {
 
       <div className="w-full max-w-md">
         {/* Back to Home */}
-        <Link to="/" className="inline-flex items-center gap-2 text-white/50 hover:text-white mb-6 group">
+        <Link to="/" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 mb-6 group">
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span className="text-sm">Back to Home</span>
         </Link>
@@ -74,20 +74,20 @@ const Login = () => {
             {/* Header */}
             <div className="text-center mb-8">
               <div className="icon-container-blue w-14 h-14 mx-auto mb-4">
-                <Stethoscope className="w-7 h-7 text-blue-400" />
+                <Stethoscope className="w-7 h-7 text-blue-600" />
               </div>
-              <h2 className="text-2xl font-bold text-white mb-1.5">Sign in to MedLocker</h2>
-              <p className="text-sm text-white/50">Enter your email &amp; password to open your dashboard</p>
+              <h2 className="text-2xl font-bold text-slate-900 mb-1.5">Sign in to MedLocker</h2>
+              <p className="text-sm text-slate-500">Enter your email &amp; password to open your dashboard</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Email */}
               <div>
-                <label className="block text-sm font-medium text-white/70 mb-2 ml-1">
+                <label className="block text-sm font-medium text-slate-700 mb-2 ml-1">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-3.5 w-5 h-5 text-white/40 z-10 pointer-events-none" />
+                  <Mail className="absolute left-4 top-3.5 w-5 h-5 text-slate-500 z-10 pointer-events-none" />
                   <input
                     type="email"
                     required
@@ -102,11 +102,11 @@ const Login = () => {
 
               {/* Password */}
               <div>
-                <label className="block text-sm font-medium text-white/70 mb-2 ml-1">
+                <label className="block text-sm font-medium text-slate-700 mb-2 ml-1">
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-3.5 w-5 h-5 text-white/40 z-10 pointer-events-none" />
+                  <Lock className="absolute left-4 top-3.5 w-5 h-5 text-slate-500 z-10 pointer-events-none" />
                   <input
                     type="password"
                     required
@@ -136,7 +136,6 @@ const Login = () => {
                     </>
                   )}
                 </span>
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
               </button>
             </form>
 
@@ -148,10 +147,10 @@ const Login = () => {
             </div>
 
             {/* Register Link */}
-            <div className="mt-7 pt-6 border-t border-white/10 text-center">
-              <p className="text-white/45 text-sm">
+            <div className="mt-7 pt-6 border-t border-slate-200 text-center">
+              <p className="text-slate-500 text-sm">
                 New to MedLocker?{' '}
-                <Link to="/register" className="text-blue-400 hover:text-blue-300 font-semibold inline-flex items-center gap-1">
+                <Link to="/register" className="text-blue-600 hover:text-blue-600 font-semibold inline-flex items-center gap-1">
                   Create Account
                   <UserPlus className="w-4 h-4" />
                 </Link>
@@ -161,7 +160,7 @@ const Login = () => {
         </div>
 
         {/* Footer */}
-        <p className="text-center text-white/25 text-xs mt-5 flex items-center justify-center gap-1.5">
+        <p className="text-center text-slate-400 text-xs mt-5 flex items-center justify-center gap-1.5">
           <Shield className="w-3.5 h-3.5" />
           Protected with encrypted authentication &amp; role-based access
         </p>

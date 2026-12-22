@@ -290,35 +290,35 @@ const DoctorDashboard = () => {
         {/* Header */}
         <div className="mb-6 sm:mb-8">
           <div className="glass-gradient-border p-5 sm:p-8 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl"></div>
+            <div className="absolute top-0 right-0 w-64 h-64 bg-blue-50 rounded-full blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 w-48 h-48 bg-teal-50/60 rounded-full blur-3xl"></div>
             
             <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
                 <div className="flex items-center gap-3 mb-2">
                   <div className="icon-container-blue">
-                    <Stethoscope className="w-6 h-6 text-blue-400" />
+                    <Stethoscope className="w-6 h-6 text-blue-600" />
                   </div>
                   <div className="badge-glass-success">
                     <Zap className="w-3 h-3" />
                     Active
                   </div>
                 </div>
-                <h1 className="text-3xl font-bold text-white">Doctor Dashboard</h1>
-                <p className="text-white/50 mt-1">Secure digital prescription management</p>
+                <h1 className="text-3xl font-bold text-slate-900">Doctor Dashboard</h1>
+                <p className="text-slate-500 mt-1">Secure digital prescription management</p>
               </div>
               <div className="flex gap-3">
                 <div className="glass p-4 text-center min-w-[100px]">
-                  <p className="text-2xl font-bold text-white">
+                  <p className="text-2xl font-bold text-slate-900">
                     {patientData?.prescriptions?.length || 0}
                   </p>
-                  <p className="text-xs text-white/50">Patients Today</p>
+                  <p className="text-xs text-slate-500">Patients Today</p>
                 </div>
                 <div className="glass p-4 text-center min-w-[100px]">
-                  <p className="text-2xl font-bold text-green-400">
+                  <p className="text-2xl font-bold text-emerald-600">
                     {patientData?.prescriptions?.filter(p => p.is_dispensed).length || 0}
                   </p>
-                  <p className="text-xs text-white/50">Dispensed</p>
+                  <p className="text-xs text-slate-500">Dispensed</p>
                 </div>
               </div>
             </div>
@@ -330,7 +330,7 @@ const DoctorDashboard = () => {
           <div className="glass-strong p-6">
             <div className="flex flex-col md:flex-row gap-4">
               <div className="flex-1 relative">
-                <Search className="absolute left-4 top-3.5 w-5 h-5 text-white/30" />
+                <Search className="absolute left-4 top-3.5 w-5 h-5 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Paste Patient QR Code or ID here..."
@@ -344,17 +344,17 @@ const DoctorDashboard = () => {
                 <button
                   type="button"
                   onClick={() => setWalkInOpen(true)}
-                  className="btn-glass px-4 py-4 text-sm sm:text-base whitespace-nowrap flex-1 md:flex-initial border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200"
+                  className="btn-glass px-4 py-4 text-sm sm:text-base whitespace-nowrap flex-1 md:flex-initial border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
                 >
-                  <UserPlus className="w-5 h-5 text-emerald-300" />
+                  <UserPlus className="w-5 h-5 text-emerald-700" />
                   Walk-in Patient
                 </button>
                 <button
                   type="button"
                   onClick={() => setScannerOpen(true)}
-                  className="btn-glass px-5 py-4 text-sm sm:text-base whitespace-nowrap flex-1 md:flex-initial border-blue-400/40 bg-blue-500/15 hover:bg-blue-500/25"
+                  className="btn-glass px-5 py-4 text-sm sm:text-base whitespace-nowrap flex-1 md:flex-initial border-blue-300 bg-blue-50 hover:bg-blue-100"
                 >
-                  <ScanLine className="w-5 h-5 text-blue-300" />
+                  <ScanLine className="w-5 h-5 text-blue-600" />
                   Scan QR
                 </button>
                 <button
@@ -385,11 +385,11 @@ const DoctorDashboard = () => {
               {/* Patient Info */}
               <div className="glass-gradient-border p-6">
                 <div className="flex items-start gap-4 mb-6">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-2xl font-bold text-white">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0f62fe] to-[#0d9488] flex items-center justify-center text-2xl font-bold text-white">
                     {patientData.full_name?.charAt(0) || 'P'}
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-2xl font-bold text-white">{patientData.full_name}</h3>
+                    <h3 className="text-2xl font-bold text-slate-900">{patientData.full_name}</h3>
                     <div className="flex flex-wrap gap-2 mt-2">
                       <span className="badge-glass-primary text-xs">
                         🩸 {patientData.blood_group || 'N/A'}
@@ -405,8 +405,8 @@ const DoctorDashboard = () => {
                 </div>
 
                 {patientData.allergies && (
-                  <div className="glass-danger p-4 rounded-2xl mb-4 border border-red-500/30">
-                    <div className="flex items-center gap-2 text-red-400">
+                  <div className="glass-danger p-4 rounded-2xl mb-4 border border-red-200">
+                    <div className="flex items-center gap-2 text-red-600">
                       <AlertCircle className="w-5 h-5" />
                       <span className="font-semibold">Allergies: {patientData.allergies}</span>
                     </div>
@@ -415,13 +415,13 @@ const DoctorDashboard = () => {
 
                 <div className="glass p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs text-white/40 uppercase tracking-wider mb-1">Emergency Contact</p>
-                    <p className="text-white font-semibold">{patientData.emergency_contact || 'Not provided'}</p>
+                    <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Emergency Contact</p>
+                    <p className="text-slate-900 font-semibold">{patientData.emergency_contact || 'Not provided'}</p>
                   </div>
                   <button
                     type="button"
                     onClick={openHealthCard}
-                    className="btn-glass py-2 px-3.5 text-xs border-blue-400/35 bg-blue-500/10 hover:bg-blue-500/20 text-blue-200 self-start sm:self-center flex-shrink-0"
+                    className="btn-glass py-2 px-3.5 text-xs border-blue-200 bg-blue-50 hover:bg-blue-50 text-blue-700 self-start sm:self-center flex-shrink-0"
                   >
                     <CreditCard className="w-3.5 h-3.5" />
                     Print Health Card
@@ -432,19 +432,19 @@ const DoctorDashboard = () => {
               {/* AI Summary */}
               {aiSummary && (
                 <div className="glass-purple p-6 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl"></div>
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-teal-50/60 rounded-full blur-2xl"></div>
                   <div className="relative">
                     <div className="flex items-center gap-3 mb-4">
                       <div className="icon-container-purple">
-                        <Brain className="w-5 h-5 text-purple-400" />
+                        <Brain className="w-5 h-5 text-purple-600" />
                       </div>
                       <div>
-                        <h3 className="text-lg font-bold text-white">AI Health Summary</h3>
-                        <p className="text-xs text-purple-300/60">Smart Clinical Summary</p>
+                        <h3 className="text-lg font-bold text-slate-900">AI Health Summary</h3>
+                        <p className="text-xs text-teal-700">Smart Clinical Summary</p>
                       </div>
-                      <Sparkles className="w-4 h-4 text-purple-400 ml-auto animate-pulse" />
+                      <Sparkles className="w-4 h-4 text-purple-600 ml-auto animate-pulse" />
                     </div>
-                    <p className="text-white/70 leading-relaxed">{aiSummary}</p>
+                    <p className="text-slate-700 leading-relaxed">{aiSummary}</p>
                   </div>
                 </div>
               )}
@@ -452,14 +452,14 @@ const DoctorDashboard = () => {
               {/* Medical History */}
               <div className="glass-strong p-6">
                 <div className="flex items-center justify-between gap-3 mb-4">
-                  <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Clock className="w-5 h-5 text-blue-400" />
+                  <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-blue-600" />
                     Medical History
                   </h3>
                   <button
                     type="button"
                     onClick={() => setVerifyOpen(true)}
-                    className="btn-glass py-1.5 px-3 text-xs border-emerald-400/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300"
+                    className="btn-glass py-1.5 px-3 text-xs border-emerald-200 bg-emerald-50 hover:bg-emerald-50 text-emerald-700"
                   >
                     <Shield className="w-3.5 h-3.5" />
                     Verify Records
@@ -469,14 +469,14 @@ const DoctorDashboard = () => {
                 {patientData.prescriptions?.length > 0 ? (
                   <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2">
                     {patientData.prescriptions.map((prescription, index) => (
-                      <div key={index} className="glass p-4 hover:bg-white/10 transition-all cursor-pointer group">
+                      <div key={index} className="glass p-4 hover:bg-slate-100 transition-all cursor-pointer group">
                         <div className="flex justify-between items-start mb-3">
                           <div>
                             <div className="flex items-center gap-2">
-                              <Pill className="w-4 h-4 text-blue-400" />
-                              <h4 className="font-semibold text-white">{prescription.diagnosis}</h4>
+                              <Pill className="w-4 h-4 text-blue-600" />
+                              <h4 className="font-semibold text-slate-900">{prescription.diagnosis}</h4>
                             </div>
-                            <p className="text-xs text-white/30 mt-1">
+                            <p className="text-xs text-slate-400 mt-1">
                               {new Date(prescription.created_at).toLocaleDateString('en-US', {
                                 year: 'numeric', month: 'long', day: 'numeric'
                               })}
@@ -491,16 +491,16 @@ const DoctorDashboard = () => {
                         
                         <div className="space-y-1.5">
                           {prescription.items?.map((item, idx) => (
-                            <div key={idx} className="flex items-center justify-between bg-white/5 rounded-xl p-2.5 text-sm">
-                              <span className="text-white/80">{item.medicine}</span>
-                              <span className="text-white/30 text-xs">{item.dosage} • {item.duration}</span>
+                            <div key={idx} className="flex items-center justify-between bg-slate-50 rounded-xl p-2.5 text-sm">
+                              <span className="text-slate-800">{item.medicine}</span>
+                              <span className="text-slate-400 text-xs">{item.dosage} • {item.duration}</span>
                             </div>
                           ))}
                         </div>
 
-                        <div className="mt-3 pt-3 border-t border-white/5 flex items-center gap-2">
-                          <Shield className="w-3 h-3 text-emerald-400" />
-                          <span className="text-xs text-emerald-300/70">
+                        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center gap-2">
+                          <Shield className="w-3 h-3 text-emerald-600" />
+                          <span className="text-xs text-emerald-700">
                             Digitally Verified Record
                           </span>
                         </div>
@@ -509,8 +509,8 @@ const DoctorDashboard = () => {
                   </div>
                 ) : (
                   <div className="text-center py-12">
-                    <FileText className="w-12 h-12 text-white/10 mx-auto mb-3" />
-                    <p className="text-white/30">No previous prescriptions</p>
+                    <FileText className="w-12 h-12 text-slate-200 mx-auto mb-3" />
+                    <p className="text-slate-400">No previous prescriptions</p>
                   </div>
                 )}
               </div>
@@ -521,18 +521,18 @@ const DoctorDashboard = () => {
                   <div className="glass-gradient-border p-5 sm:p-6 lg:sticky lg:top-24">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="icon-container-green">
-                    <FileText className="w-5 h-5 text-green-400" />
+                    <FileText className="w-5 h-5 text-emerald-600" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-white">New Prescription</h3>
-                    <p className="text-xs text-white/40">Fill details to issue a verified prescription</p>
+                    <h3 className="text-xl font-bold text-slate-900">New Prescription</h3>
+                    <p className="text-xs text-slate-500">Fill details to issue a verified prescription</p>
                   </div>
                 </div>
 
                 {/* Diagnosis */}
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-white/70 mb-2 ml-1">
-                    Diagnosis <span className="text-red-400">*</span>
+                  <label className="block text-sm font-medium text-slate-700 mb-2 ml-1">
+                    Diagnosis <span className="text-red-600">*</span>
                   </label>
                   <textarea
                     className="textarea-glass"
@@ -545,8 +545,8 @@ const DoctorDashboard = () => {
                 {/* Medicines */}
                 <div className="mb-6">
                   <div className="flex justify-between items-center mb-3">
-                    <label className="text-sm font-medium text-white/70 ml-1">
-                      Medicines <span className="text-red-400">*</span>
+                    <label className="text-sm font-medium text-slate-700 ml-1">
+                      Medicines <span className="text-red-600">*</span>
                     </label>
                     <button
                       onClick={addMedicine}
@@ -563,17 +563,17 @@ const DoctorDashboard = () => {
                       return (
                       <div
                         key={index}
-                        className={`glass p-4 ${hasConflict ? 'border border-red-400/60 bg-red-500/10' : ''}`}
+                        className={`glass p-4 ${hasConflict ? 'border border-red-400 bg-red-50' : ''}`}
                       >
                         <div className="flex justify-between items-center mb-3">
-                          <span className={`text-xs font-semibold flex items-center gap-1.5 ${hasConflict ? 'text-red-300' : 'text-white/60'}`}>
-                            {hasConflict && <AlertCircle className="w-3.5 h-3.5 text-red-400" />}
+                          <span className={`text-xs font-semibold flex items-center gap-1.5 ${hasConflict ? 'text-red-700' : 'text-slate-600'}`}>
+                            {hasConflict && <AlertCircle className="w-3.5 h-3.5 text-red-600" />}
                             Medicine #{index + 1}{hasConflict ? ' — Allergy Warning' : ''}
                           </span>
                           {medicines.length > 1 && (
                             <button
                               onClick={() => removeMedicine(index)}
-                              className="text-red-400 hover:text-red-300 p-1"
+                              className="text-red-600 hover:text-red-700 p-1"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -617,7 +617,7 @@ const DoctorDashboard = () => {
                               key={preset.label}
                               type="button"
                               onClick={() => updateMedicine(index, 'dosage', preset.value)}
-                              className="px-2 py-0.5 rounded-full text-[10.5px] bg-white/5 hover:bg-blue-500/20 border border-white/10 hover:border-blue-400/40 text-white/65 hover:text-blue-200 transition-colors"
+                              className="px-2 py-0.5 rounded-full text-[10.5px] bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-600 hover:text-blue-700 transition-colors"
                             >
                               {preset.hint} • {preset.label}
                             </button>
@@ -632,8 +632,8 @@ const DoctorDashboard = () => {
 
                 {/* Live Allergy Conflict Alert Banner */}
                 {allergyConflicts.length > 0 && (
-                  <div className="mb-5 p-4 rounded-2xl bg-red-500/15 border border-red-400/45 text-red-200 space-y-1.5">
-                    <p className="text-sm font-bold flex items-center gap-2 text-red-300">
+                  <div className="mb-5 p-4 rounded-2xl bg-red-50 border border-red-300 text-red-800 space-y-1.5">
+                    <p className="text-sm font-bold flex items-center gap-2 text-red-700">
                       <AlertCircle className="w-4 h-4 flex-shrink-0" />
                       Allergy Conflict Detected!
                     </p>
@@ -662,10 +662,9 @@ const DoctorDashboard = () => {
                       </>
                     )}
                   </span>
-                  <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 </button>
 
-                <p className="text-center text-xs text-white/20 mt-4 flex items-center justify-center gap-2">
+                <p className="text-center text-xs text-slate-400 mt-4 flex items-center justify-center gap-2">
                   <Shield className="w-3 h-3" />
                   Protected internally with tamper-evident verification
                 </p>
@@ -676,11 +675,11 @@ const DoctorDashboard = () => {
 
         {!patientData && !loading && (
           <div className="text-center py-20">
-            <div className="w-24 h-24 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6">
-              <Search className="w-10 h-10 text-white/20" />
+            <div className="w-24 h-24 rounded-3xl bg-slate-50 border border-slate-200 flex items-center justify-center mx-auto mb-6">
+              <Search className="w-10 h-10 text-slate-300" />
             </div>
-            <h3 className="text-2xl font-bold text-white/30 mb-2">No Patient Selected</h3>
-            <p className="text-white/20">Paste a QR code or enter patient ID to begin</p>
+            <h3 className="text-2xl font-bold text-slate-400 mb-2">No Patient Selected</h3>
+            <p className="text-slate-300">Paste a QR code or enter patient ID to begin</p>
           </div>
         )}
       </div>

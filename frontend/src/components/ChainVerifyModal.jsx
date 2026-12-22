@@ -53,8 +53,8 @@ const ChainVerifyModal = ({ isOpen, onClose, patientId, patientName }) => {
             <div
               className={`p-3 rounded-2xl border flex-shrink-0 ${
                 error || (result && !isValid)
-                  ? 'bg-red-500/15 border-red-400/30 text-red-400'
-                  : 'bg-emerald-500/15 border-emerald-400/30 text-emerald-400'
+                  ? 'bg-red-50 border-red-200 text-red-600'
+                  : 'bg-emerald-50 border-emerald-200 text-emerald-600'
               }`}
             >
               {error || (result && !isValid) ? (
@@ -64,10 +64,10 @@ const ChainVerifyModal = ({ isOpen, onClose, patientId, patientName }) => {
               )}
             </div>
             <div className="min-w-0">
-              <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
                 Record Integrity Check
               </h2>
-              <p className="text-xs text-white/50 truncate">
+              <p className="text-xs text-slate-500 truncate">
                 {patientName || result?.patient_name || `Patient #${patientId}`} • Authenticity Verification
               </p>
             </div>
@@ -76,7 +76,7 @@ const ChainVerifyModal = ({ isOpen, onClose, patientId, patientName }) => {
             type="button"
             onClick={onClose}
             aria-label="Close integrity checker"
-            className="p-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10"
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
           >
             <X className="w-5 h-5" />
           </button>
@@ -85,11 +85,11 @@ const ChainVerifyModal = ({ isOpen, onClose, patientId, patientName }) => {
         {/* Body */}
         {loading ? (
           <div className="py-14 flex flex-col items-center justify-center gap-3">
-            <div className="w-11 h-11 rounded-full border-2 border-white/20 border-t-blue-400 animate-spin" />
-            <p className="text-sm text-white/55">Checking record authenticity...</p>
+            <div className="w-11 h-11 rounded-full border-2 border-slate-200 border-t-blue-400 animate-spin" />
+            <p className="text-sm text-slate-500">Checking record authenticity...</p>
           </div>
         ) : error ? (
-          <div className="p-5 rounded-2xl bg-red-500/10 border border-red-400/30 text-sm text-red-200 text-center">
+          <div className="p-5 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-800 text-center">
             {error}
           </div>
         ) : result ? (
@@ -98,21 +98,21 @@ const ChainVerifyModal = ({ isOpen, onClose, patientId, patientName }) => {
             <div
               className={`p-4 sm:p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                 isValid
-                  ? 'bg-emerald-500/10 border-emerald-400/30'
-                  : 'bg-red-500/10 border-red-400/30'
+                  ? 'bg-emerald-50 border-emerald-200'
+                  : 'bg-red-50 border-red-200'
               }`}
             >
               <div className="flex items-center gap-3">
                 {isValid ? (
-                  <CheckCircle2 className="w-7 h-7 text-emerald-400 flex-shrink-0" />
+                  <CheckCircle2 className="w-7 h-7 text-emerald-600 flex-shrink-0" />
                 ) : (
-                  <AlertTriangle className="w-7 h-7 text-red-400 flex-shrink-0" />
+                  <AlertTriangle className="w-7 h-7 text-red-600 flex-shrink-0" />
                 )}
                 <div>
-                  <p className={`font-bold text-base ${isValid ? 'text-emerald-300' : 'text-red-300'}`}>
+                  <p className={`font-bold text-base ${isValid ? 'text-emerald-700' : 'text-red-700'}`}>
                     {isValid ? 'All Records Verified — Zero Tampering' : 'Tampering Detected!'}
                   </p>
-                  <p className="text-xs text-white/60 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5">
                     {result.total_prescriptions === 0
                       ? 'No prescriptions recorded yet.'
                       : isValid
@@ -134,28 +134,28 @@ const ChainVerifyModal = ({ isOpen, onClose, patientId, patientName }) => {
 
             {/* Stats Row */}
             <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="bg-white/5 rounded-2xl p-3 border border-white/10">
-                <p className="text-lg font-bold text-white">{result.total_prescriptions}</p>
-                <p className="text-[11px] text-white/45">Total Records</p>
+              <div className="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+                <p className="text-lg font-bold text-slate-900">{result.total_prescriptions}</p>
+                <p className="text-[11px] text-slate-500">Total Records</p>
               </div>
-              <div className="bg-white/5 rounded-2xl p-3 border border-white/10">
-                <p className="text-lg font-bold text-emerald-400">
+              <div className="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+                <p className="text-lg font-bold text-emerald-600">
                   {result.total_prescriptions - result.broken_count}
                 </p>
-                <p className="text-[11px] text-white/45">Valid</p>
+                <p className="text-[11px] text-slate-500">Valid</p>
               </div>
-              <div className="bg-white/5 rounded-2xl p-3 border border-white/10">
-                <p className={`text-lg font-bold ${result.broken_count > 0 ? 'text-red-400' : 'text-white/40'}`}>
+              <div className="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+                <p className={`text-lg font-bold ${result.broken_count > 0 ? 'text-red-600' : 'text-slate-500'}`}>
                   {result.broken_count}
                 </p>
-                <p className="text-[11px] text-white/45">Flagged</p>
+                <p className="text-[11px] text-slate-500">Flagged</p>
               </div>
             </div>
 
             {/* Linked Blocks Timeline */}
             {result.blocks.length === 0 ? (
-              <div className="py-8 text-center text-white/40">
-                <FileText className="w-10 h-10 mx-auto mb-2 text-white/15" />
+              <div className="py-8 text-center text-slate-500">
+                <FileText className="w-10 h-10 mx-auto mb-2 text-slate-300" />
                 <p className="text-sm">No prescriptions recorded yet.</p>
               </div>
             ) : (
@@ -166,7 +166,7 @@ const ChainVerifyModal = ({ isOpen, onClose, patientId, patientName }) => {
                       <div className="flex justify-center py-0.5">
                         <Link2
                           className={`w-4 h-4 rotate-90 ${
-                            block.valid ? 'text-emerald-400/70' : 'text-red-400'
+                            block.valid ? 'text-emerald-600/70' : 'text-red-600'
                           }`}
                         />
                       </div>
@@ -174,16 +174,16 @@ const ChainVerifyModal = ({ isOpen, onClose, patientId, patientName }) => {
                     <div
                       className={`p-3.5 rounded-2xl border ${
                         block.valid
-                          ? 'bg-white/5 border-white/10'
-                          : 'bg-red-500/10 border-red-400/40'
+                          ? 'bg-slate-50 border-slate-200'
+                          : 'bg-red-50 border-red-300'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-white truncate">
+                          <p className="text-sm font-semibold text-slate-900 truncate">
                             Record #{index + 1} (Rx #{block.id}) — {block.diagnosis}
                           </p>
-                          <p className="text-[11px] text-white/40">
+                          <p className="text-[11px] text-slate-500">
                             {block.created_at
                               ? new Date(block.created_at).toLocaleString()
                               : 'Date unavailable'}
@@ -198,14 +198,14 @@ const ChainVerifyModal = ({ isOpen, onClose, patientId, patientName }) => {
                         </span>
                       </div>
 
-                      <p className={`text-[11px] ${block.valid ? 'text-emerald-300/75' : 'text-red-300/80'}`}>
+                      <p className={`text-[11px] ${block.valid ? 'text-emerald-700' : 'text-red-700'}`}>
                         {block.valid
                           ? 'Authenticity and record sequence verified internally.'
                           : 'Integrity check flagged an issue with this record.'}
                       </p>
 
                       {!block.valid && block.error && (
-                        <p className="mt-2 text-xs text-red-300 flex items-start gap-1.5">
+                        <p className="mt-2 text-xs text-red-700 flex items-start gap-1.5">
                           <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
                           <span>{block.error}</span>
                         </p>

@@ -19,8 +19,8 @@ const QRDisplay = ({ qrData, patientName, onPrintCard }) => {
       
       {/* Verified Badge */}
       <div className="relative inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/10 border border-green-500/30 mb-6">
-        <Sparkles className="w-4 h-4 text-green-400" />
-        <span className="text-xs font-semibold text-green-400 uppercase tracking-wider">
+        <Sparkles className="w-4 h-4 text-emerald-600" />
+        <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider">
           Verified Health Pass
         </span>
       </div>
@@ -42,8 +42,8 @@ const QRDisplay = ({ qrData, patientName, onPrintCard }) => {
         )}
       </div>
       
-      <h3 className="text-xl font-bold text-white mt-6">{patientName}</h3>
-      <p className="text-sm text-white/40 mt-1 font-mono">
+      <h3 className="text-xl font-bold text-slate-900 mt-6">{patientName}</h3>
+      <p className="text-sm text-slate-500 mt-1 font-mono">
         {qrData ? `ID: ${qrData.substring(0, 14)}…` : 'Generating secure ID...'}
       </p>
       
@@ -54,7 +54,7 @@ const QRDisplay = ({ qrData, patientName, onPrintCard }) => {
           value={qrData || ''}
           readOnly
           placeholder="Loading..."
-          className="flex-1 px-4 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-white/60 text-xs text-center font-mono"
+          className="flex-1 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs text-center font-mono"
         />
         <button
           type="button"
@@ -62,7 +62,7 @@ const QRDisplay = ({ qrData, patientName, onPrintCard }) => {
           disabled={!qrData}
           className={`p-3 rounded-2xl transition-all duration-300 ${
             copied 
-              ? 'bg-green-500/20 border border-green-500/30 text-green-400'
+              ? 'bg-green-500/20 border border-green-500/30 text-emerald-600'
               : 'btn-icon-glass'
           }`}
         >

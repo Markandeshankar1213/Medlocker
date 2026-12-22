@@ -187,8 +187,8 @@ const PendingVerification = () => {
             <div
               className={`w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center border ${
                 isRejected
-                  ? 'bg-red-500/15 border-red-400/30 text-red-400'
-                  : 'bg-amber-500/15 border-amber-400/30 text-amber-300'
+                  ? 'bg-red-50 border-red-200 text-red-600'
+                  : 'bg-amber-50 border-amber-200 text-amber-700'
               }`}
             >
               {isRejected ? <XCircle className="w-8 h-8" /> : <Clock className="w-8 h-8" />}
@@ -198,10 +198,10 @@ const PendingVerification = () => {
               {role} • {isRejected ? 'Verification Rejected' : 'Pending Verification'}
             </span>
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
               {isRejected ? 'Action Required' : 'Verification Under Review'}
             </h1>
-            <p className="text-sm text-white/60 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               {isRejected
                 ? 'Your verification proof could not be approved. Please fix the issue below and resubmit.'
                 : 'Our admin is verifying your certificate and license number. Your dashboard will unlock automatically once approved.'}
@@ -210,10 +210,10 @@ const PendingVerification = () => {
 
           {statusInfo.license_number && (
             <div className="glass p-4 mb-5 flex items-center gap-3">
-              <FileBadge2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
+              <FileBadge2 className="w-5 h-5 text-blue-600 flex-shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs text-white/45">Submitted License / Reg. No.</p>
-                <p className="text-sm font-mono font-semibold text-white truncate">
+                <p className="text-xs text-slate-500">Submitted License / Reg. No.</p>
+                <p className="text-sm font-mono font-semibold text-slate-900 truncate">
                   {statusInfo.license_number}
                 </p>
               </div>
@@ -221,8 +221,8 @@ const PendingVerification = () => {
           )}
 
           {isRejected && statusInfo.rejection_reason && (
-            <div className="mb-5 p-4 rounded-2xl bg-red-500/10 border border-red-400/30 text-sm text-red-200">
-              <p className="text-xs uppercase tracking-wider text-red-300/80 mb-1 font-semibold">
+            <div className="mb-5 p-4 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-800">
+              <p className="text-xs uppercase tracking-wider text-red-700 mb-1 font-semibold">
                 Admin Note
               </p>
               <p>{statusInfo.rejection_reason}</p>
@@ -232,7 +232,7 @@ const PendingVerification = () => {
           {isRejected ? (
             <form onSubmit={handleResubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                   {role === 'doctor' ? 'Medical License / Registration No. *' : 'Drug License Number *'}
                 </label>
                 <input
@@ -247,7 +247,7 @@ const PendingVerification = () => {
               {role === 'doctor' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                       Specialization
                     </label>
                     <input
@@ -258,11 +258,11 @@ const PendingVerification = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                       Hospital / Clinic
                     </label>
                     <div className="relative">
-                      <Building2 className="absolute left-3.5 top-3 w-4 h-4 text-white/30" />
+                      <Building2 className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
                       <input
                         type="text"
                         className="input-glass py-2.5 pl-10 text-sm"
@@ -275,7 +275,7 @@ const PendingVerification = () => {
               )}
 
               <div>
-                <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                   Upload New Certificate Image *
                 </label>
                 <input
@@ -286,14 +286,14 @@ const PendingVerification = () => {
                   onChange={handleCertificateSelect}
                 />
                 {form.certificate_image ? (
-                  <div className="rounded-2xl overflow-hidden border border-white/20 bg-slate-950/60">
+                  <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
                     <img
                       src={form.certificate_image}
                       alt="New certificate preview"
                       className="w-full max-h-48 object-contain"
                     />
-                    <div className="p-2.5 flex items-center justify-between bg-slate-900/90 border-t border-white/10">
-                      <span className="text-xs text-emerald-300 inline-flex items-center gap-1">
+                    <div className="p-2.5 flex items-center justify-between bg-white border-t border-slate-200">
+                      <span className="text-xs text-emerald-700 inline-flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Ready to submit
                       </span>
                       <button
@@ -309,10 +309,10 @@ const PendingVerification = () => {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-full p-5 rounded-2xl border-2 border-dashed border-white/20 hover:border-blue-400/50 bg-white/5 hover:bg-white/10 transition-all flex flex-col items-center gap-2"
+                    className="w-full p-5 rounded-2xl border-2 border-dashed border-slate-200 hover:border-blue-400/50 bg-slate-50 hover:bg-slate-100 transition-all flex flex-col items-center gap-2"
                   >
-                    <Upload className="w-6 h-6 text-blue-300" />
-                    <span className="text-sm text-white">Choose clear JPG, PNG, or WebP</span>
+                    <Upload className="w-6 h-6 text-blue-600" />
+                    <span className="text-sm text-slate-900">Choose clear JPG, PNG, or WebP</span>
                   </button>
                 )}
               </div>

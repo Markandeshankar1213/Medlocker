@@ -189,7 +189,7 @@ const Register = () => {
 
       <div className="w-full max-w-lg">
         {/* Back */}
-        <Link to="/login" className="inline-flex items-center gap-2 text-white/50 hover:text-white mb-6 group">
+        <Link to="/login" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 mb-6 group">
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span className="text-sm">Back to Login</span>
         </Link>
@@ -199,10 +199,10 @@ const Register = () => {
             {/* Header */}
             <div className="text-center mb-7">
               <div className="icon-container-blue w-14 h-14 mx-auto mb-4">
-                <Stethoscope className="w-7 h-7 text-blue-400" />
+                <Stethoscope className="w-7 h-7 text-blue-600" />
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-1.5">Join MedLocker</h2>
-              <p className="text-sm text-white/50">
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-1.5">Join MedLocker</h2>
+              <p className="text-sm text-slate-500">
                 {step === 3
                   ? `Upload ${formData.role === 'doctor' ? 'medical' : 'pharmacy'} verification proof`
                   : 'Create your secure healthcare account'}
@@ -211,21 +211,21 @@ const Register = () => {
 
             {/* Verified Google identity banner during Role Gate completion */}
             {googleSignup && (
-              <div className="mb-6 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/25 flex items-center gap-3">
+              <div className="mb-6 p-3 rounded-2xl bg-emerald-50 border border-emerald-400/25 flex items-center gap-3">
                 {googleSignup.picture ? (
                   <img
                     src={googleSignup.picture}
                     alt={googleSignup.name}
-                    className="w-10 h-10 rounded-full object-cover border border-white/20 flex-shrink-0"
+                    className="w-10 h-10 rounded-full object-cover border border-slate-200 flex-shrink-0"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
-                    <User className="w-5 h-5 text-emerald-300" />
+                  <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center flex-shrink-0">
+                    <User className="w-5 h-5 text-emerald-700" />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-white truncate">{googleSignup.name}</p>
-                  <p className="text-xs text-emerald-200/80 truncate">{googleSignup.email} • Verified by Google</p>
+                  <p className="text-sm font-semibold text-slate-900 truncate">{googleSignup.name}</p>
+                  <p className="text-xs text-emerald-800/80 truncate">{googleSignup.email} • Verified by Google</p>
                 </div>
                 <button
                   type="button"
@@ -234,7 +234,7 @@ const Register = () => {
                     setStep(1);
                     setFormData((prev) => ({ ...prev, name: '', email: '' }));
                   }}
-                  className="text-xs text-white/50 hover:text-white px-2 py-1"
+                  className="text-xs text-slate-500 hover:text-slate-900 px-2 py-1"
                 >
                   Change
                 </button>
@@ -248,8 +248,8 @@ const Register = () => {
                   <div
                     className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-500 ${
                       step >= s
-                        ? 'bg-gradient-to-br from-blue-500 to-purple-600 text-white shadow-lg shadow-purple-500/30'
-                        : 'bg-white/5 text-white/30 border border-white/10'
+                        ? 'bg-gradient-to-br from-[#0f62fe] to-[#0d9488] text-white shadow-md shadow-blue-500/20'
+                        : 'bg-slate-50 text-slate-400 border border-slate-200'
                     }`}
                   >
                     {step > s ? <CheckCircle2 className="w-5 h-5" /> : s}
@@ -257,7 +257,7 @@ const Register = () => {
                   {s < totalSteps && (
                     <div
                       className={`w-10 h-0.5 rounded-full transition-all duration-500 ${
-                        step > s ? 'bg-gradient-to-r from-blue-500 to-purple-600' : 'bg-white/10'
+                        step > s ? 'bg-[#0f62fe]' : 'bg-slate-100'
                       }`}
                     />
                   )}
@@ -269,9 +269,9 @@ const Register = () => {
               {step === 1 && (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-white/70 mb-2 ml-1">Full Name</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-2 ml-1">Full Name</label>
                     <div className="relative">
-                      <User className="absolute left-4 top-3.5 w-5 h-5 text-white/30" />
+                      <User className="absolute left-4 top-3.5 w-5 h-5 text-slate-400" />
                       <input
                         type="text"
                         required
@@ -284,9 +284,9 @@ const Register = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-white/70 mb-2 ml-1">Email</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-2 ml-1">Email</label>
                     <div className="relative">
-                      <Mail className="absolute left-4 top-3.5 w-5 h-5 text-white/30" />
+                      <Mail className="absolute left-4 top-3.5 w-5 h-5 text-slate-400" />
                       <input
                         type="email"
                         required
@@ -299,9 +299,9 @@ const Register = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-white/70 mb-2 ml-1">Password</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-2 ml-1">Password</label>
                     <div className="relative">
-                      <Lock className="absolute left-4 top-3.5 w-5 h-5 text-white/30" />
+                      <Lock className="absolute left-4 top-3.5 w-5 h-5 text-slate-400" />
                       <input
                         type="password"
                         required
@@ -311,7 +311,7 @@ const Register = () => {
                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                       />
                     </div>
-                    <p className="text-xs text-white/30 mt-2 ml-1">Must be at least 6 characters</p>
+                    <p className="text-xs text-slate-400 mt-2 ml-1">Must be at least 6 characters</p>
                   </div>
 
                   <button
@@ -345,7 +345,7 @@ const Register = () => {
               {step === 2 && (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-white/70 mb-3 ml-1">Select Your Role</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-3 ml-1">Select Your Role</label>
                     <div className="space-y-3">
                       {[
                         { value: 'patient', label: 'Patient', desc: 'Instant access to your medical records', icon: '👤', color: 'blue' },
@@ -358,17 +358,17 @@ const Register = () => {
                           onClick={() => setFormData({ ...formData, role: value })}
                           className={`w-full p-4 rounded-2xl text-left flex items-center gap-4 transition-all duration-300 ${
                             formData.role === value
-                              ? `glass-${color} border-2 border-white/30`
-                              : 'bg-white/5 border-2 border-transparent hover:bg-white/10'
+                              ? `glass-${color} border-2 border-slate-300`
+                              : 'bg-slate-50 border-2 border-transparent hover:bg-slate-100'
                           }`}
                         >
                           <span className="text-2xl">{icon}</span>
                           <div className="flex-1 min-w-0">
-                            <p className="font-semibold text-white">{label}</p>
-                            <p className="text-xs sm:text-sm text-white/50">{desc}</p>
+                            <p className="font-semibold text-slate-900">{label}</p>
+                            <p className="text-xs sm:text-sm text-slate-500">{desc}</p>
                           </div>
                           {formData.role === value && (
-                            <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                            <CheckCircle2 className="w-5 h-5 text-blue-600 flex-shrink-0" />
                           )}
                         </button>
                       ))}
@@ -399,7 +399,7 @@ const Register = () => {
                         className="btn-glass-primary flex-1 py-3.5"
                       >
                         {loading ? (
-                          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mx-auto" />
+                          <div className="w-5 h-5 border-2 border-white/35 border-t-white rounded-full animate-spin mx-auto" />
                         ) : (
                           <>
                             <UserPlus className="w-5 h-5" />
@@ -414,8 +414,8 @@ const Register = () => {
 
               {step === 3 && requiresVerification && (
                 <>
-                  <div className="px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-400/25 flex items-start gap-2.5 text-xs text-amber-200/90">
-                    <Clock className="w-4 h-4 flex-shrink-0 mt-0.5 text-amber-300" />
+                  <div className="px-4 py-3 rounded-2xl bg-amber-50 border border-amber-400/25 flex items-start gap-2.5 text-xs text-amber-800/90">
+                    <Clock className="w-4 h-4 flex-shrink-0 mt-0.5 text-amber-700" />
                     <span>
                       Admin will verify your certificate &amp; number before unlocking{' '}
                       {formData.role === 'doctor' ? 'prescription writing' : 'medicine dispensing'}.
@@ -423,13 +423,13 @@ const Register = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-white/70 mb-2 ml-1">
+                    <label className="block text-sm font-medium text-slate-700 mb-2 ml-1">
                       {formData.role === 'doctor'
                         ? 'Medical License / Registration No. *'
                         : 'Drug License Number *'}
                     </label>
                     <div className="relative">
-                      <FileBadge2 className="absolute left-4 top-3.5 w-5 h-5 text-white/30" />
+                      <FileBadge2 className="absolute left-4 top-3.5 w-5 h-5 text-slate-400" />
                       <input
                         type="text"
                         required
@@ -448,7 +448,7 @@ const Register = () => {
                   {formData.role === 'doctor' && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                        <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                           Specialization
                         </label>
                         <input
@@ -460,11 +460,11 @@ const Register = () => {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                        <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                           Hospital / Clinic
                         </label>
                         <div className="relative">
-                          <Building2 className="absolute left-3.5 top-3 w-4 h-4 text-white/30" />
+                          <Building2 className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
                           <input
                             type="text"
                             className="input-glass py-2.5 pl-10 text-sm"
@@ -479,7 +479,7 @@ const Register = () => {
 
                   {/* Certificate Upload */}
                   <div>
-                    <label className="block text-sm font-medium text-white/70 mb-2 ml-1">
+                    <label className="block text-sm font-medium text-slate-700 mb-2 ml-1">
                       {formData.role === 'doctor'
                         ? 'Degree / Registration Certificate *'
                         : 'Drug License Certificate *'}
@@ -493,14 +493,14 @@ const Register = () => {
                     />
 
                     {formData.certificate_image ? (
-                      <div className="relative rounded-2xl overflow-hidden border border-white/20 bg-slate-900/60">
+                      <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-white/60">
                         <img
                           src={formData.certificate_image}
                           alt="Certificate preview"
-                          className="w-full max-h-52 object-contain bg-slate-950/60"
+                          className="w-full max-h-52 object-contain bg-slate-50"
                         />
-                        <div className="p-2.5 flex items-center justify-between gap-2 bg-slate-900/90 border-t border-white/10">
-                          <span className="text-xs text-emerald-300 inline-flex items-center gap-1.5">
+                        <div className="p-2.5 flex items-center justify-between gap-2 bg-white border-t border-slate-200">
+                          <span className="text-xs text-emerald-700 inline-flex items-center gap-1.5">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Certificate attached
                           </span>
@@ -526,13 +526,13 @@ const Register = () => {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="w-full p-6 rounded-2xl border-2 border-dashed border-white/20 hover:border-blue-400/50 bg-white/5 hover:bg-white/10 transition-all flex flex-col items-center justify-center gap-2 text-center"
+                        className="w-full p-6 rounded-2xl border-2 border-dashed border-slate-200 hover:border-blue-400/50 bg-slate-50 hover:bg-slate-100 transition-all flex flex-col items-center justify-center gap-2 text-center"
                       >
-                        <Upload className="w-7 h-7 text-blue-300" />
-                        <span className="text-sm font-medium text-white">
+                        <Upload className="w-7 h-7 text-blue-600" />
+                        <span className="text-sm font-medium text-slate-900">
                           Click to upload certificate image
                         </span>
-                        <span className="text-xs text-white/40">
+                        <span className="text-xs text-slate-500">
                           Clear JPG, PNG, or WebP (max 8 MB)
                         </span>
                       </button>
@@ -550,7 +550,7 @@ const Register = () => {
                       className="btn-glass-primary flex-1 py-3.5"
                     >
                       {loading ? (
-                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mx-auto" />
+                        <div className="w-5 h-5 border-2 border-white/35 border-t-white rounded-full animate-spin mx-auto" />
                       ) : (
                         <>
                           <Shield className="w-4 h-4" />
@@ -565,7 +565,7 @@ const Register = () => {
           </div>
         </div>
 
-        <p className="text-center text-white/25 text-xs mt-5 flex items-center justify-center gap-2">
+        <p className="text-center text-slate-400 text-xs mt-5 flex items-center justify-center gap-2">
           <Shield className="w-3 h-3" />
           Protected with admin verification &amp; encrypted security
         </p>

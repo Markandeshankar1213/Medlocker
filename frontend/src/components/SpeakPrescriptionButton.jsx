@@ -49,8 +49,8 @@ const SpeakPrescriptionButton = ({ prescription, onError, compact = false }) => 
         title="Listen in Hindi (हिंदी में सुनें)"
         className={`btn-glass py-1.5 px-2.5 text-xs ${
           speakingLang === 'hi'
-            ? 'bg-emerald-500/25 border-emerald-400/50 text-emerald-200'
-            : 'border-amber-400/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200'
+            ? 'bg-emerald-100 border-emerald-300 text-emerald-800'
+            : 'border-amber-200 bg-amber-50 hover:bg-amber-50 text-amber-800'
         }`}
       >
         {speakingLang === 'hi' ? (
@@ -67,8 +67,8 @@ const SpeakPrescriptionButton = ({ prescription, onError, compact = false }) => 
         title="Listen in English"
         className={`btn-glass py-1.5 px-2 text-[11px] ${
           speakingLang === 'en'
-            ? 'bg-emerald-500/25 border-emerald-400/50 text-emerald-200'
-            : 'text-white/75'
+            ? 'bg-emerald-100 border-emerald-300 text-emerald-800'
+            : 'text-slate-700'
         }`}
       >
         {speakingLang === 'en' ? (

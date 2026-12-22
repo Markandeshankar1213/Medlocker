@@ -238,24 +238,24 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
         <div className="flex items-start justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="icon-container-blue">
-              <User className="w-5 h-5 text-blue-400" />
+              <User className="w-5 h-5 text-blue-600" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Profile &amp; Settings</h2>
-              <p className="text-xs text-white/45 capitalize">{role} account</p>
+              <h2 className="text-xl font-bold text-slate-900">Profile &amp; Settings</h2>
+              <p className="text-xs text-slate-500 capitalize">{role} account</p>
             </div>
           </div>
           <button
             onClick={onClose}
             aria-label="Close settings"
-            className="p-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-white/5 border border-white/10 mb-6">
+        <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-50 border border-slate-200 mb-6">
           <button
             type="button"
             onClick={() => {
@@ -264,8 +264,8 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
             }}
             className={`py-2.5 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all ${
               activeTab === 'profile'
-                ? 'bg-gradient-to-r from-blue-500/70 to-purple-500/70 text-white'
-                : 'text-white/55 hover:text-white'
+                ? 'bg-[#0f62fe] text-white shadow-sm'
+                : 'text-slate-500 hover:text-slate-900'
             }`}
           >
             <User className="w-4 h-4" />
@@ -279,8 +279,8 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
             }}
             className={`py-2.5 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all ${
               activeTab === 'password'
-                ? 'bg-gradient-to-r from-blue-500/70 to-purple-500/70 text-white'
-                : 'text-white/55 hover:text-white'
+                ? 'bg-[#0f62fe] text-white shadow-sm'
+                : 'text-slate-500 hover:text-slate-900'
             }`}
           >
             <Lock className="w-4 h-4" />
@@ -293,8 +293,8 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
           <div
             className={`mb-5 px-4 py-3 rounded-2xl flex items-center gap-2.5 text-sm border ${
               status.type === 'success'
-                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                : 'bg-red-500/15 border-red-500/30 text-red-300'
+                ? 'bg-emerald-50 border-emerald-500/30 text-emerald-700'
+                : 'bg-red-50 border-red-200 text-red-700'
             }`}
           >
             {status.type === 'success' ? (
@@ -308,14 +308,14 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
 
         {loading ? (
           <div className="py-12 flex flex-col items-center justify-center">
-            <div className="w-10 h-10 rounded-full border-2 border-white/20 border-t-blue-400 animate-spin" />
-            <p className="text-xs text-white/40 mt-3">Loading profile...</p>
+            <div className="w-10 h-10 rounded-full border-2 border-slate-200 border-t-blue-400 animate-spin" />
+            <p className="text-xs text-slate-500 mt-3">Loading profile...</p>
           </div>
         ) : activeTab === 'profile' ? (
           <form onSubmit={handleSaveProfile} className="space-y-4">
             {/* Avatar Upload */}
-            <div className="flex items-center gap-4 p-3 rounded-2xl bg-white/5 border border-white/10">
-              <div className="w-16 h-16 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0 border border-white/20">
+            <div className="flex items-center gap-4 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+              <div className="w-16 h-16 rounded-2xl overflow-hidden bg-gradient-to-br from-[#0f62fe] to-[#0d9488] flex items-center justify-center flex-shrink-0 border border-slate-200">
                 {profile.avatar_url ? (
                   <img
                     src={profile.avatar_url}
@@ -327,8 +327,8 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-white">Profile Photo</p>
-                <p className="text-xs text-white/45 mb-2">JPG, PNG or WebP (max 5 MB)</p>
+                <p className="text-sm font-semibold text-slate-900">Profile Photo</p>
+                <p className="text-xs text-slate-500 mb-2">JPG, PNG or WebP (max 5 MB)</p>
                 <div className="flex items-center gap-2">
                   <input
                     ref={fileInputRef}
@@ -361,7 +361,7 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
 
             {/* Name */}
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                 {role === 'pharmacy' ? 'Pharmacy Name' : 'Full Name'}
               </label>
               <input
@@ -375,11 +375,11 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
 
             {/* Email (read-only) */}
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 w-4 h-4 text-white/30" />
+                <Mail className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
                 <input
                   type="email"
                   disabled
@@ -393,11 +393,11 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
             {role === 'doctor' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
-                  <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                     Specialization
                   </label>
                   <div className="relative">
-                    <Stethoscope className="absolute left-3.5 top-3 w-4 h-4 text-white/30" />
+                    <Stethoscope className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
                     <input
                       type="text"
                       placeholder="e.g., Cardiologist"
@@ -408,7 +408,7 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                     Hospital Name
                   </label>
                   <input
@@ -427,7 +427,7 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                       Date of Birth
                     </label>
                     <input
@@ -438,25 +438,25 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                       Gender
                     </label>
                     <select
-                      className="select-glass py-2.5 text-sm bg-slate-900"
+                      className="select-glass py-2.5 text-sm bg-white"
                       value={profile.gender}
                       onChange={(e) => setProfile({ ...profile, gender: e.target.value })}
                     >
-                      <option value="" className="bg-slate-900">Select</option>
-                      <option value="Male" className="bg-slate-900">Male</option>
-                      <option value="Female" className="bg-slate-900">Female</option>
-                      <option value="Other" className="bg-slate-900">Other</option>
+                      <option value="" className="bg-white">Select</option>
+                      <option value="Male" className="bg-white">Male</option>
+                      <option value="Female" className="bg-white">Female</option>
+                      <option value="Other" className="bg-white">Other</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                       Blood Group
                     </label>
                     <input
@@ -468,7 +468,7 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                       Emergency Contact
                     </label>
                     <input
@@ -482,7 +482,7 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                     Allergies
                   </label>
                   <input
@@ -506,7 +506,7 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
                 className="btn-glass-primary py-2.5 px-5 text-sm"
               >
                 {saving ? (
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-white/35 border-t-white rounded-full animate-spin" />
                 ) : (
                   <>
                     <Save className="w-4 h-4" />
@@ -519,7 +519,7 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
         ) : (
           <form onSubmit={handleChangePassword} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                 Current Password
               </label>
               <input
@@ -533,7 +533,7 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                 New Password
               </label>
               <input
@@ -547,7 +547,7 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5 ml-1">
                 Confirm New Password
               </label>
               <input
@@ -560,7 +560,7 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
               />
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-white/40 pt-1">
+            <div className="flex items-center gap-2 text-xs text-slate-500 pt-1">
               <Shield className="w-3.5 h-3.5" />
               <span>Your current password is verified before updating.</span>
             </div>
@@ -575,7 +575,7 @@ const SettingsModal = ({ isOpen, onClose, onProfileUpdated }) => {
                 className="btn-glass-primary py-2.5 px-5 text-sm"
               >
                 {saving ? (
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-white/35 border-t-white rounded-full animate-spin" />
                 ) : (
                   <>
                     <Lock className="w-4 h-4" />

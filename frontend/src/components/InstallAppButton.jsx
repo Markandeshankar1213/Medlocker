@@ -63,7 +63,7 @@ const InstallAppButton = ({ variant = 'button', className = '', onTriggered }) =
         <button
           type="button"
           onClick={handleClick}
-          className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm text-blue-300 hover:bg-blue-500/10 rounded-xl transition-all ${className}`}
+          className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm text-blue-600 hover:bg-blue-50 rounded-xl transition-all ${className}`}
         >
           <Download className="w-4 h-4" />
           Install App
@@ -85,45 +85,45 @@ const InstallAppButton = ({ variant = 'button', className = '', onTriggered }) =
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
                 <div className="icon-container-blue">
-                  <Smartphone className="w-5 h-5 text-blue-400" />
+                  <Smartphone className="w-5 h-5 text-blue-600" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-white">Install MedLocker</h3>
-                  <p className="text-xs text-white/50">Use like a native mobile app</p>
+                  <h3 className="text-lg font-bold text-slate-900">Install MedLocker</h3>
+                  <p className="text-xs text-slate-500">Use like a native mobile app</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}
-                className="p-1.5 rounded-xl text-white/50 hover:text-white hover:bg-white/10"
+                className="p-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {ios ? (
-              <ol className="space-y-3 text-sm text-white/75 mb-5">
+              <ol className="space-y-3 text-sm text-slate-700 mb-5">
                 <li className="flex items-start gap-2.5">
-                  <Share className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
+                  <Share className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
                   <span>Safari mein neeche <strong>Share</strong> icon tap karo.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <PlusSquare className="w-4 h-4 text-purple-400 mt-0.5 flex-shrink-0" />
+                  <PlusSquare className="w-4 h-4 text-purple-600 mt-0.5 flex-shrink-0" />
                   <span><strong>&ldquo;Add to Home Screen&rdquo;</strong> select karo.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <Download className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
+                  <Download className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
                   <span>Top-right <strong>Add</strong> tap karo — app home screen par aa jayega!</span>
                 </li>
               </ol>
             ) : (
-              <ol className="space-y-3 text-sm text-white/75 mb-5">
+              <ol className="space-y-3 text-sm text-slate-700 mb-5">
                 <li className="flex items-start gap-2.5">
-                  <Smartphone className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
+                  <Smartphone className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
                   <span>Browser menu (<strong>&#8942;</strong>) open karo (Chrome / Edge).</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <Download className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
+                  <Download className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
                   <span><strong>&ldquo;Install app&rdquo;</strong> ya <strong>&ldquo;Add to Home screen&rdquo;</strong> tap karo.</span>
                 </li>
               </ol>

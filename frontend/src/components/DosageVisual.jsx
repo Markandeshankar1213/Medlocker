@@ -19,16 +19,16 @@ const DosageVisual = ({ dosage, showHindi = true, className = '' }) => {
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
               active
                 ? slot.key === 'morning'
-                  ? 'bg-amber-500/20 border-amber-400/40 text-amber-200'
+                  ? 'bg-amber-50 border-amber-300 text-amber-800'
                   : slot.key === 'afternoon'
-                    ? 'bg-orange-500/20 border-orange-400/40 text-orange-200'
-                    : 'bg-indigo-500/25 border-indigo-400/40 text-indigo-200'
-                : 'bg-white/5 border-white/10 text-white/30'
+                    ? 'bg-orange-50 border-orange-300 text-orange-800'
+                    : 'bg-indigo-50 border-indigo-200 text-indigo-800'
+                : 'bg-slate-50 border-slate-200 text-slate-400'
             }`}
           >
             <span aria-hidden="true">{slot.icon}</span>
             <span>{showHindi ? slot.hiLabel : slot.label}</span>
-            <span className={active ? 'font-extrabold text-white' : 'opacity-60'}>
+            <span className={active ? 'font-extrabold text-slate-900' : 'opacity-60'}>
               {active ? slot.dose : '0'}
             </span>
           </span>
@@ -36,7 +36,7 @@ const DosageVisual = ({ dosage, showHindi = true, className = '' }) => {
       })}
 
       {schedule.meal && (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 border border-emerald-400/30 text-emerald-200">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 border border-emerald-200 text-emerald-800">
           <span aria-hidden="true">{schedule.meal.icon}</span>
           <span>{showHindi ? schedule.meal.hiLabel : schedule.meal.label}</span>
         </span>

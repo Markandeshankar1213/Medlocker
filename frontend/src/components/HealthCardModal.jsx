@@ -35,14 +35,14 @@ const HealthCardModal = ({ isOpen, onClose, patient, qrCode, loading = false, on
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-5">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-3 rounded-2xl bg-blue-500/15 border border-blue-400/30 text-blue-300 flex-shrink-0">
+            <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex-shrink-0">
               <CreditCard className="w-6 h-6" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
                 Printable Health Card
               </h2>
-              <p className="text-xs text-white/50">
+              <p className="text-xs text-slate-500">
                 Wallet-size QR card — works even without a mobile phone
               </p>
             </div>
@@ -51,7 +51,7 @@ const HealthCardModal = ({ isOpen, onClose, patient, qrCode, loading = false, on
             type="button"
             onClick={onClose}
             aria-label="Close health card preview"
-            className="p-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10"
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
           >
             <X className="w-5 h-5" />
           </button>
@@ -59,8 +59,8 @@ const HealthCardModal = ({ isOpen, onClose, patient, qrCode, loading = false, on
 
         {loading || !qrCode ? (
           <div className="py-14 flex flex-col items-center justify-center gap-3">
-            <div className="w-10 h-10 rounded-full border-2 border-white/20 border-t-blue-400 animate-spin" />
-            <p className="text-sm text-white/55">Preparing your Health Card...</p>
+            <div className="w-10 h-10 rounded-full border-2 border-slate-200 border-t-[#0f62fe] animate-spin" />
+            <p className="text-sm text-slate-500">Preparing your Health Card...</p>
           </div>
         ) : (
           <div className="space-y-5">
@@ -68,7 +68,7 @@ const HealthCardModal = ({ isOpen, onClose, patient, qrCode, loading = false, on
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Front Side */}
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2 text-center">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2 text-center">
                   Front Side
                 </p>
                 <div className="rounded-2xl overflow-hidden shadow-xl border border-white/15 bg-slate-50 text-slate-900 aspect-[1.586/1] flex flex-col">
@@ -130,7 +130,7 @@ const HealthCardModal = ({ isOpen, onClose, patient, qrCode, loading = false, on
 
               {/* Back Side */}
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2 text-center">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2 text-center">
                   Back Side
                 </p>
                 <div className="rounded-2xl overflow-hidden shadow-xl border border-white/15 bg-gradient-to-b from-slate-900 to-slate-800 text-white aspect-[1.586/1] p-4 flex items-center gap-3.5">
@@ -164,8 +164,8 @@ const HealthCardModal = ({ isOpen, onClose, patient, qrCode, loading = false, on
               </div>
             </div>
 
-            <div className="p-3 rounded-2xl bg-white/5 border border-white/10 text-xs text-white/60 text-center">
-              Print at <strong className="text-white">100% scale</strong>, cut along the dashed border, and keep in a wallet or laminate like an ID card.
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 text-center">
+              Print at <strong className="text-slate-900">100% scale</strong>, cut along the dashed border, and keep in a wallet or laminate like an ID card.
             </div>
 
             {/* Actions */}

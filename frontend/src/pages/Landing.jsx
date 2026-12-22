@@ -70,17 +70,17 @@ const Landing = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <Link to="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div className="icon-container-blue animate-pulse-glow p-2.5 sm:p-3">
-              <Stethoscope className="w-5 h-5 text-blue-400" />
+              <Stethoscope className="w-5 h-5 text-blue-600" />
             </div>
             <div>
-              <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight leading-none">MedLocker</h1>
-              <p className="text-[10px] text-blue-300/60 uppercase tracking-widest mt-0.5">Healthcare</p>
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-none">MedLocker</h1>
+              <p className="text-[10px] text-blue-600 uppercase tracking-widest mt-0.5">Healthcare</p>
             </div>
           </Link>
 
-          <div className="hidden md:flex items-center gap-8 text-sm text-white/60">
-            <a href="#features" className="hover:text-white transition-colors">Features</a>
-            <a href="#how-it-works" className="hover:text-white transition-colors">How It Works</a>
+          <div className="hidden md:flex items-center gap-8 text-sm text-slate-600">
+            <a href="#features" className="hover:text-slate-900 transition-colors">Features</a>
+            <a href="#how-it-works" className="hover:text-slate-900 transition-colors">How It Works</a>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
@@ -100,19 +100,19 @@ const Landing = () => {
       {/* Hero Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-12 sm:pt-20 sm:pb-16 lg:pt-28 lg:pb-24 w-full">
         <div className="max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-white/10 border border-white/15 mb-6 sm:mb-8">
-            <Sparkles className="w-4 h-4 text-yellow-300 flex-shrink-0" />
-            <span className="text-xs sm:text-sm text-white/90 font-medium">
+          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-slate-100 border border-slate-200 mb-6 sm:mb-8">
+            <Sparkles className="w-4 h-4 text-amber-600 flex-shrink-0" />
+            <span className="text-xs sm:text-sm text-slate-900 font-medium">
               Verified Digital Prescriptions &amp; AI Summaries
             </span>
           </div>
 
-          <h2 className="text-3xl sm:text-6xl font-extrabold text-white leading-tight tracking-tight mb-5 sm:mb-6">
+          <h2 className="text-3xl sm:text-6xl font-extrabold text-slate-900 leading-tight tracking-tight mb-5 sm:mb-6">
             Digital Health Records,{' '}
             <span className="text-gradient">Secured &amp; Verified</span>
           </h2>
 
-          <p className="text-sm sm:text-lg text-white/65 leading-relaxed max-w-2xl mx-auto">
+          <p className="text-sm sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
             MedLocker connects patients, doctors, pharmacies, and administrators on one
             tamper-evident platform with verified prescriptions, QR lookup, and AI insights.
           </p>
@@ -131,8 +131,8 @@ const Landing = () => {
               { value: 'AI', label: 'Health Insights' }
             ].map((item) => (
               <div key={item.label} className="glass p-4 text-center">
-                <p className="text-xl sm:text-2xl font-bold text-white">{item.value}</p>
-                <p className="text-xs text-white/50 mt-1">{item.label}</p>
+                <p className="text-xl sm:text-2xl font-bold text-slate-900">{item.value}</p>
+                <p className="text-xs text-slate-500 mt-1">{item.label}</p>
               </div>
             ))}
           </div>
@@ -142,20 +142,20 @@ const Landing = () => {
       {/* Features */}
       <section id="features" className="max-w-7xl mx-auto px-6 py-16 w-full scroll-mt-20">
         <div className="text-center mb-12">
-          <h3 className="text-3xl font-bold text-white mb-3">Built for Trusted Care</h3>
-          <p className="text-white/50 max-w-xl mx-auto">
+          <h3 className="text-3xl font-bold text-slate-900 mb-3">Built for Trusted Care</h3>
+          <p className="text-slate-500 max-w-xl mx-auto">
             Everything needed to issue, share, verify, and audit digital prescriptions cleanly.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {features.map((feature) => (
-            <div key={feature.title} className="glass-gradient-border p-6 hover:-translate-y-1 transition-transform">
+            <div key={feature.title} className="glass-gradient-border p-6 hover:border-slate-300 transition-colors">
               <div className={`icon-container-${feature.color} w-fit mb-5`}>
-                <feature.icon className="w-5 h-5 text-white" />
+                <feature.icon className="w-5 h-5" />
               </div>
-              <h4 className="text-lg font-bold text-white mb-2">{feature.title}</h4>
-              <p className="text-sm text-white/55 leading-relaxed">{feature.description}</p>
+              <h4 className="text-lg font-bold text-slate-900 mb-2">{feature.title}</h4>
+              <p className="text-sm text-slate-500 leading-relaxed">{feature.description}</p>
             </div>
           ))}
         </div>
@@ -165,16 +165,16 @@ const Landing = () => {
       <section id="how-it-works" className="max-w-7xl mx-auto px-6 py-16 w-full scroll-mt-20">
         <div className="glass-strong p-8 sm:p-12">
           <div className="text-center mb-12">
-            <h3 className="text-3xl font-bold text-white mb-3">How It Works</h3>
-            <p className="text-white/50">Three simple steps from consultation to dispensing.</p>
+            <h3 className="text-3xl font-bold text-slate-900 mb-3">How It Works</h3>
+            <p className="text-slate-500">Three simple steps from consultation to dispensing.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {steps.map((step) => (
               <div key={step.number} className="relative">
                 <div className="text-4xl font-extrabold text-gradient-blue mb-4">{step.number}</div>
-                <h4 className="text-xl font-bold text-white mb-2">{step.title}</h4>
-                <p className="text-sm text-white/60 leading-relaxed">{step.description}</p>
+                <h4 className="text-xl font-bold text-slate-900 mb-2">{step.title}</h4>
+                <p className="text-sm text-slate-600 leading-relaxed">{step.description}</p>
               </div>
             ))}
           </div>
@@ -182,15 +182,15 @@ const Landing = () => {
       </section>
 
       {/* Footer */}
-      <footer className="mt-auto border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/40">
+      <footer className="mt-auto border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-2">
             <Lock className="w-3.5 h-3.5" />
             <span>MedLocker • Role-Based Digital Prescriptions</span>
           </div>
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
               Tamper-Evident Protection
             </span>
           </div>

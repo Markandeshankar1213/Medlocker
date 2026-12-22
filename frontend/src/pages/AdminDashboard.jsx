@@ -106,28 +106,28 @@ const AdminDashboard = () => {
         {/* Header */}
         <div className="mb-6 sm:mb-8">
           <div className="glass-gradient-border p-5 sm:p-8 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-0 left-0 w-72 h-72 bg-pink-500/10 rounded-full blur-3xl"></div>
+            <div className="absolute top-0 right-0 w-96 h-96 bg-teal-50/60 rounded-full blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 w-72 h-72 bg-rose-50/60 rounded-full blur-3xl"></div>
             
             <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
                 <div className="flex items-center gap-3 mb-2">
                   <div className="icon-container-purple">
-                    <Activity className="w-6 h-6 text-purple-400" />
+                    <Activity className="w-6 h-6 text-purple-600" />
                   </div>
                   <div className="badge-glass">
-                    <Zap className="w-3 h-3 text-yellow-400" />
+                    <Zap className="w-3 h-3 text-amber-600" />
                     Real-time
                   </div>
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-white">
+                <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
                   {activeView === 'analytics'
                     ? 'Admin Analytics'
                     : activeView === 'verifications'
                       ? 'Verification Requests'
                       : 'System Audit Logs'}
                 </h1>
-                <p className="text-sm text-white/50 mt-1">
+                <p className="text-sm text-slate-500 mt-1">
                   {activeView === 'analytics'
                     ? 'Disease surveillance & integrity monitoring'
                     : activeView === 'verifications'
@@ -140,7 +140,7 @@ const AdminDashboard = () => {
                   type="button"
                   onClick={() => setActiveView('analytics')}
                   className={`btn-glass py-2 px-4 text-xs sm:text-sm ${
-                    activeView === 'analytics' ? 'bg-white/20 border-white/30' : ''
+                    activeView === 'analytics' ? 'bg-blue-50 border-slate-300' : ''
                   }`}
                 >
                   <BarChart3 className="w-4 h-4" />
@@ -150,7 +150,7 @@ const AdminDashboard = () => {
                   type="button"
                   onClick={() => setActiveView('verifications')}
                   className={`btn-glass py-2 px-4 text-xs sm:text-sm relative ${
-                    activeView === 'verifications' ? 'bg-white/20 border-white/30' : ''
+                    activeView === 'verifications' ? 'bg-blue-50 border-slate-300' : ''
                   }`}
                 >
                   <ShieldCheck className="w-4 h-4" />
@@ -165,7 +165,7 @@ const AdminDashboard = () => {
                   type="button"
                   onClick={() => setActiveView('audit')}
                   className={`btn-glass py-2 px-4 text-xs sm:text-sm ${
-                    activeView === 'audit' ? 'bg-white/20 border-white/30' : ''
+                    activeView === 'audit' ? 'bg-blue-50 border-slate-300' : ''
                   }`}
                 >
                   <ScrollText className="w-4 h-4" />
@@ -175,13 +175,13 @@ const AdminDashboard = () => {
                   <>
                     <button 
                       onClick={() => setChartType('bar')}
-                      className={`btn-icon-glass p-2.5 ${chartType === 'bar' ? 'bg-white/20' : ''}`}
+                      className={`btn-icon-glass p-2.5 ${chartType === 'bar' ? 'bg-blue-50' : ''}`}
                     >
                       <BarChart3 className="w-4 h-4" />
                     </button>
                     <button 
                       onClick={() => setChartType('pie')}
-                      className={`btn-icon-glass p-2.5 ${chartType === 'pie' ? 'bg-white/20' : ''}`}
+                      className={`btn-icon-glass p-2.5 ${chartType === 'pie' ? 'bg-blue-50' : ''}`}
                     >
                       <PieChartIcon className="w-4 h-4" />
                     </button>
@@ -246,14 +246,14 @@ const AdminDashboard = () => {
                     <stat.icon className="w-5 h-5" />
                   </div>
                   <span className={`flex items-center gap-1 text-xs font-semibold ${
-                    stat.up ? 'text-green-400' : 'text-red-400'
+                    stat.up ? 'text-emerald-600' : 'text-red-600'
                   }`}>
                     {stat.up ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                     {stat.change}
                   </span>
                 </div>
-                <p className="text-3xl font-bold text-white">{stat.value}</p>
-                <p className="text-sm text-white/50 mt-1">{stat.label}</p>
+                <p className="text-3xl font-bold text-slate-900">{stat.value}</p>
+                <p className="text-sm text-slate-500 mt-1">{stat.label}</p>
               </div>
             </div>
           ))}
@@ -263,8 +263,8 @@ const AdminDashboard = () => {
           {/* Chart Section */}
           <div className="lg:col-span-2 glass-gradient-border p-6">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                <Activity className="w-5 h-5 text-blue-400" />
+              <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <Activity className="w-5 h-5 text-blue-600" />
                 Disease Distribution
               </h3>
               <div className="badge-glass-primary">
@@ -285,23 +285,23 @@ const AdminDashboard = () => {
                       </linearGradient>
                     ))}
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis 
                     dataKey="name" 
-                    stroke="rgba(255,255,255,0.3)"
-                    tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 12 }}
+                    stroke="#cbd5e1"
+                    tick={{ fill: '#64748b', fontSize: 12 }}
                   />
                   <YAxis 
-                    stroke="rgba(255,255,255,0.3)"
-                    tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 12 }}
+                    stroke="#cbd5e1"
+                    tick={{ fill: '#64748b', fontSize: 12 }}
                   />
                   <Tooltip 
                     contentStyle={{ 
-                      background: 'rgba(15,23,42,0.95)',
-                      backdropFilter: 'blur(20px)',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      borderRadius: '16px',
-                      color: 'white'
+                      background: '#ffffff',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: '12px',
+                      boxShadow: '0 8px 24px rgba(15, 23, 42, 0.08)',
+                      color: '#0f172a'
                     }} 
                   />
                   <Bar dataKey="cases" radius={[8, 8, 0, 0]} barSize={50}>
@@ -330,11 +330,11 @@ const AdminDashboard = () => {
                   </Pie>
                   <Tooltip 
                     contentStyle={{ 
-                      background: 'rgba(15,23,42,0.95)',
-                      backdropFilter: 'blur(20px)',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      borderRadius: '16px',
-                      color: 'white'
+                      background: '#ffffff',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: '12px',
+                      boxShadow: '0 8px 24px rgba(15, 23, 42, 0.08)',
+                      color: '#0f172a'
                     }} 
                   />
                 </PieChart>
@@ -346,40 +346,40 @@ const AdminDashboard = () => {
           {/* AI Summary */}
           <div className="space-y-6">
             <div className="glass-purple p-6 relative overflow-hidden h-full">
-              <div className="absolute top-0 right-0 w-48 h-48 bg-purple-500/10 rounded-full blur-2xl"></div>
-              <div className="absolute bottom-0 left-0 w-32 h-32 bg-pink-500/10 rounded-full blur-2xl"></div>
+              <div className="absolute top-0 right-0 w-48 h-48 bg-teal-50/60 rounded-full blur-2xl"></div>
+              <div className="absolute bottom-0 left-0 w-32 h-32 bg-rose-50/60 rounded-full blur-2xl"></div>
               
               <div className="relative">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="icon-container-purple animate-pulse-glow">
-                    <Brain className="w-6 h-6 text-purple-400" />
+                    <Brain className="w-6 h-6 text-purple-600" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-white">AI Insights</h3>
-                    <p className="text-xs text-purple-300/60">Smart Health Analysis</p>
+                    <h3 className="text-lg font-bold text-slate-900">AI Insights</h3>
+                    <p className="text-xs text-teal-700">Smart Health Analysis</p>
                   </div>
-                  <Sparkles className="w-4 h-4 text-purple-400 ml-auto animate-pulse" />
+                  <Sparkles className="w-4 h-4 text-purple-600 ml-auto animate-pulse" />
                 </div>
                 
-                <p className="text-white/70 leading-relaxed text-sm">
+                <p className="text-slate-700 leading-relaxed text-sm">
                   {globalSummary || 'Analyzing global health data...'}
                 </p>
 
                 <div className="mt-6 space-y-3">
                   <div className="glass p-3 rounded-xl">
-                    <div className="flex items-center gap-2 text-xs text-green-400">
+                    <div className="flex items-center gap-2 text-xs text-emerald-600">
                       <Heart className="w-3 h-3" />
                       Real-time Monitoring Active
                     </div>
                   </div>
                   <div className="glass p-3 rounded-xl">
-                    <div className="flex items-center gap-2 text-xs text-blue-400">
+                    <div className="flex items-center gap-2 text-xs text-blue-600">
                       <Shield className="w-3 h-3" />
                       Verified Record Data
                     </div>
                   </div>
                   <div className="glass p-3 rounded-xl">
-                    <div className="flex items-center gap-2 text-xs text-yellow-400">
+                    <div className="flex items-center gap-2 text-xs text-amber-600">
                       <Globe className="w-3 h-3" />
                       Multi-Region Coverage
                     </div>
@@ -392,29 +392,29 @@ const AdminDashboard = () => {
 
         {/* Recent Activity */}
         <div className="mt-8 glass-gradient-border p-6">
-          <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-            <Activity className="w-5 h-5 text-blue-400" />
+          <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+            <Activity className="w-5 h-5 text-blue-600" />
             Disease Breakdown
           </h3>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {diseaseData?.map((disease, index) => (
-              <div key={index} className="glass p-5 hover:bg-white/10 transition-all group cursor-pointer">
+              <div key={index} className="glass p-5 hover:bg-slate-100 transition-all group cursor-pointer">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
                     <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }}></div>
-                    <h4 className="font-bold text-white">{disease.name}</h4>
+                    <h4 className="font-bold text-slate-900">{disease.name}</h4>
                   </div>
                   <span className="badge-glass-primary text-xs">
                     {((disease.cases / totalCases) * 100).toFixed(1)}%
                   </span>
                 </div>
                 
-                <p className="text-3xl font-bold text-white mb-2">{disease.cases}</p>
-                <p className="text-xs text-white/40">Reported Cases</p>
+                <p className="text-3xl font-bold text-slate-900 mb-2">{disease.cases}</p>
+                <p className="text-xs text-slate-500">Reported Cases</p>
                 
                 {/* Progress Bar */}
-                <div className="mt-4 h-1.5 rounded-full bg-white/5 overflow-hidden">
+                <div className="mt-4 h-1.5 rounded-full bg-slate-50 overflow-hidden">
                   <div 
                     className="h-full rounded-full transition-all duration-1000"
                     style={{ 

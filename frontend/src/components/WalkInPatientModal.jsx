@@ -60,14 +60,14 @@ const WalkInPatientModal = ({ isOpen, onClose, onCreated }) => {
       <div className="modal-glass max-w-lg" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 mb-5">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex-shrink-0">
+            <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex-shrink-0">
               <UserPlus className="w-6 h-6" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
                 Walk-in Patient
               </h2>
-              <p className="text-xs text-white/50">
+              <p className="text-xs text-slate-500">
                 No email or smartphone needed — creates an instant QR Health Card
               </p>
             </div>
@@ -76,7 +76,7 @@ const WalkInPatientModal = ({ isOpen, onClose, onCreated }) => {
             type="button"
             onClick={handleClose}
             aria-label="Close walk-in registration"
-            className="p-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10"
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
           >
             <X className="w-5 h-5" />
           </button>
@@ -84,15 +84,15 @@ const WalkInPatientModal = ({ isOpen, onClose, onCreated }) => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="p-3 rounded-xl bg-red-500/15 border border-red-400/30 text-xs text-red-200 flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-white/70 mb-1.5 ml-1">
-              Patient Full Name <span className="text-red-400">*</span>
+            <label className="block text-xs font-medium text-slate-700 mb-1.5 ml-1">
+              Patient Full Name <span className="text-red-600">*</span>
             </label>
             <input
               type="text"
@@ -107,7 +107,7 @@ const WalkInPatientModal = ({ isOpen, onClose, onCreated }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-white/70 mb-1.5 ml-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5 ml-1">
                 Date of Birth
               </label>
               <input
@@ -119,11 +119,11 @@ const WalkInPatientModal = ({ isOpen, onClose, onCreated }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-white/70 mb-1.5 ml-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5 ml-1">
                 Gender
               </label>
               <select
-                className="input-glass text-sm bg-slate-900"
+                className="input-glass text-sm bg-white"
                 value={form.gender}
                 onChange={(e) => setForm({ ...form, gender: e.target.value })}
               >
@@ -137,11 +137,11 @@ const WalkInPatientModal = ({ isOpen, onClose, onCreated }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-white/70 mb-1.5 ml-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5 ml-1">
                 Blood Group
               </label>
               <select
-                className="input-glass text-sm bg-slate-900"
+                className="input-glass text-sm bg-white"
                 value={form.blood_group}
                 onChange={(e) => setForm({ ...form, blood_group: e.target.value })}
               >
@@ -155,7 +155,7 @@ const WalkInPatientModal = ({ isOpen, onClose, onCreated }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-white/70 mb-1.5 ml-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5 ml-1">
                 Family / Emergency Phone
               </label>
               <input
@@ -169,7 +169,7 @@ const WalkInPatientModal = ({ isOpen, onClose, onCreated }) => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-white/70 mb-1.5 ml-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1.5 ml-1">
               Known Allergies
             </label>
             <input
@@ -181,8 +181,8 @@ const WalkInPatientModal = ({ isOpen, onClose, onCreated }) => {
             />
           </div>
 
-          <div className="p-3 rounded-2xl bg-blue-500/10 border border-blue-400/25 text-xs text-blue-200/90 flex items-center gap-2">
-            <CreditCard className="w-4 h-4 flex-shrink-0 text-blue-300" />
+          <div className="p-3 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-800 flex items-center gap-2">
+            <CreditCard className="w-4 h-4 flex-shrink-0 text-blue-600" />
             <span>
               After saving, the patient’s printable QR Health Card opens automatically so you can hand it to them.
             </span>
@@ -198,7 +198,7 @@ const WalkInPatientModal = ({ isOpen, onClose, onCreated }) => {
               className="btn-glass-primary py-2.5 px-5 text-sm"
             >
               {submitting ? (
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-white/35 border-t-white rounded-full animate-spin" />
               ) : (
                 <>
                   <UserPlus className="w-4 h-4" />

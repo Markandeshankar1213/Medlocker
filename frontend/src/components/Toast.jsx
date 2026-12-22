@@ -13,20 +13,35 @@ const Toast = ({ message, type = 'success', onClose }) => {
     warning: AlertCircle
   };
 
-  const gradients = {
-    success: 'from-emerald-500/20 to-teal-500/20 border-emerald-500/30',
-    error: 'from-red-500/20 to-pink-500/20 border-red-500/30',
-    warning: 'from-amber-500/20 to-orange-500/20 border-amber-500/30'
+  const styles = {
+    success: {
+      box: 'border-emerald-200 bg-white',
+      icon: 'text-emerald-600'
+    },
+    error: {
+      box: 'border-red-200 bg-white',
+      icon: 'text-red-600'
+    },
+    warning: {
+      box: 'border-amber-200 bg-white',
+      icon: 'text-amber-600'
+    }
   };
 
-  const Icon = icons[type];
+  const Icon = icons[type] || CheckCircle2;
+  const activeStyle = styles[type] || styles.success;
 
   return (
     <div className="toast-glass">
-      <div className={`toast-glass-inner bg-gradient-to-r ${gradients[type]}`}>
-        <Icon className="w-5 h-5 text-white flex-shrink-0" />
-        <p className="text-sm font-medium text-white flex-1">{message}</p>
-        <button onClick={onClose} className="text-white/60 hover:text-white">
+      <div className={`toast-glass-inner ${activeStyle.box}`}>
+        <Icon className={`w-5 h-5 flex-shrink-0 ${activeStyle.icon}`} />
+        <p className="text-sm font-medium text-slate-900 flex-1">{message}</p>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close notification"
+          className="text-slate-400 hover:text-slate-700"
+        >
           <X className="w-4 h-4" />
         </button>
       </div>
