@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pymongo import DESCENDING
 from pymongo.database import Database
 
-from app.auth import get_current_user
+from app.auth import get_current_user, is_user_approved
 from app.blockchain import store_prescription_hash_onchain
 from app.database import get_db, get_next_id
 from app.models import (
@@ -27,6 +27,11 @@ def create_prescription(
 ):
     if current_user["role"] != "doctor":
         raise HTTPException(status_code=403, detail="Only doctors can create prescriptions")
+    if not is_user_approved(current_user):
+        raise HTTPException(
+            status_code=403,
+            detail="Your doctor account is pending admin verification.",
+        )
 
     doctor = db[DOCTORS_COLLECTION].find_one({"user_id": current_user["id"]}, {"_id": 0})
     if not doctor:

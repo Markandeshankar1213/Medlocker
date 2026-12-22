@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { getDiseaseStats, getGlobalSummary } from '../api/admin';
+import AdminVerificationsPanel from '../components/AdminVerificationsPanel';
+import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
+import { getDiseaseStats, getGlobalSummary, getVerifications } from '../api/admin';
 import { 
   BarChart, 
   Bar, 
@@ -30,7 +32,8 @@ import {
   ChevronUp,
   ChevronDown,
   BarChart3,
-  PieChart as PieChartIcon
+  PieChart as PieChartIcon,
+  ShieldCheck
 } from 'lucide-react';
 
 const COLORS = ['#60a5fa', '#34d399', '#fbbf24', '#f87171', '#a78bfa', '#f472b6'];
@@ -48,16 +51,27 @@ const AdminDashboard = () => {
   const [globalSummary, setGlobalSummary] = useState('');
   const [loading, setLoading] = useState(true);
   const [chartType, setChartType] = useState('bar');
+  const [activeView, setActiveView] = useState('analytics');
+  const [pendingCount, setPendingCount] = useState(0);
 
   useEffect(() => {
     fetchAdminData();
   }, []);
 
+  useRealtimeUpdates((event) => {
+    if (event?.type === 'verification_requested' || event?.type === 'verification_updated') {
+      getVerifications('pending')
+        .then((res) => setPendingCount(res.pending_count ?? 0))
+        .catch(() => {});
+    }
+  });
+
   const fetchAdminData = async () => {
     try {
-      const [stats, summary] = await Promise.all([
+      const [stats, summary, verifications] = await Promise.all([
         getDiseaseStats(),
-        getGlobalSummary()
+        getGlobalSummary(),
+        getVerifications('pending').catch(() => ({ pending_count: 0 }))
       ]);
       
       const chartData = Object.entries(stats).map(([name, value]) => ({
@@ -67,6 +81,7 @@ const AdminDashboard = () => {
       
       setDiseaseData(chartData);
       setGlobalSummary(summary.summary);
+      setPendingCount(verifications.pending_count ?? 0);
     } catch (error) {
       console.error('Error fetching admin data:', error);
     } finally {
@@ -101,27 +116,66 @@ const AdminDashboard = () => {
                     Real-time
                   </div>
                 </div>
-                <h1 className="text-3xl font-bold text-white">Admin Analytics</h1>
-                <p className="text-white/50 mt-1">Disease surveillance & blockchain monitoring</p>
+                <h1 className="text-2xl sm:text-3xl font-bold text-white">
+                  {activeView === 'analytics' ? 'Admin Analytics' : 'Verification Requests'}
+                </h1>
+                <p className="text-sm text-white/50 mt-1">
+                  {activeView === 'analytics'
+                    ? 'Disease surveillance & blockchain monitoring'
+                    : 'Review doctor & pharmacy license certificates'}
+                </p>
               </div>
-              <div className="flex gap-3">
-                <button 
-                  onClick={() => setChartType('bar')}
-                  className={`btn-icon-glass ${chartType === 'bar' ? 'bg-white/20' : ''}`}
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveView('analytics')}
+                  className={`btn-glass py-2 px-4 text-xs sm:text-sm ${
+                    activeView === 'analytics' ? 'bg-white/20 border-white/30' : ''
+                  }`}
                 >
-                  <BarChart3 className="w-5 h-5" />
+                  <BarChart3 className="w-4 h-4" />
+                  Analytics
                 </button>
-                <button 
-                  onClick={() => setChartType('pie')}
-                  className={`btn-icon-glass ${chartType === 'pie' ? 'bg-white/20' : ''}`}
+                <button
+                  type="button"
+                  onClick={() => setActiveView('verifications')}
+                  className={`btn-glass py-2 px-4 text-xs sm:text-sm relative ${
+                    activeView === 'verifications' ? 'bg-white/20 border-white/30' : ''
+                  }`}
                 >
-                  <PieChartIcon className="w-5 h-5" />
+                  <ShieldCheck className="w-4 h-4" />
+                  Verifications
+                  {pendingCount > 0 && (
+                    <span className="ml-1 min-w-[20px] h-5 px-1.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-bold inline-flex items-center justify-center">
+                      {pendingCount}
+                    </span>
+                  )}
                 </button>
+                {activeView === 'analytics' && (
+                  <>
+                    <button 
+                      onClick={() => setChartType('bar')}
+                      className={`btn-icon-glass p-2.5 ${chartType === 'bar' ? 'bg-white/20' : ''}`}
+                    >
+                      <BarChart3 className="w-4 h-4" />
+                    </button>
+                    <button 
+                      onClick={() => setChartType('pie')}
+                      className={`btn-icon-glass p-2.5 ${chartType === 'pie' ? 'bg-white/20' : ''}`}
+                    >
+                      <PieChartIcon className="w-4 h-4" />
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>
         </div>
 
+        {activeView === 'verifications' ? (
+          <AdminVerificationsPanel onPendingCountChange={setPendingCount} />
+        ) : (
+        <>
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {[
@@ -349,6 +403,8 @@ const AdminDashboard = () => {
             ))}
           </div>
         </div>
+        </>
+        )}
       </div>
     </div>
   );

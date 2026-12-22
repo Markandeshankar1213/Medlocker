@@ -18,3 +18,8 @@ export const updateMyProfile = async (profileData) => {
   const response = await apiClient.patch('/auth/me', profileData);
   return response.data;
 };
+
+export const resubmitVerification = async (payload) => {
+  const response = await apiClient.post('/auth/verification/resubmit', payload);
+  return response.data;
+};

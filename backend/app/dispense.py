@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pymongo import ReturnDocument
 from pymongo.database import Database
 
-from app.auth import get_current_user
+from app.auth import get_current_user, is_user_approved
 from app.database import get_db, get_next_id
 from app.models import DISPENSE_LOGS_COLLECTION, PRESCRIPTIONS_COLLECTION
 from app.realtime import manager
@@ -21,6 +21,11 @@ def dispense_prescription(
 ):
     if current_user["role"] != "pharmacy":
         raise HTTPException(status_code=403, detail="Only pharmacy can dispense")
+    if not is_user_approved(current_user):
+        raise HTTPException(
+            status_code=403,
+            detail="Your pharmacy account is pending admin verification.",
+        )
 
     # Atomic check-and-update in MongoDB
     prescription = db[PRESCRIPTIONS_COLLECTION].find_one_and_update(

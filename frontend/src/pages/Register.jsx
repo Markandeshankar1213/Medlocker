@@ -1,41 +1,126 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { registerUser } from '../api/auth';
-import { 
-  Mail, 
-  Lock, 
-  User, 
+import { ALLOWED_IMAGE_TYPES, resizeImageToDataUrl } from '../utils/imageUtils';
+import {
+  Mail,
+  Lock,
+  User,
   UserPlus,
   ArrowLeft,
   Shield,
   Sparkles,
   CheckCircle2,
-  Stethoscope
+  Stethoscope,
+  FileBadge2,
+  Upload,
+  Trash2,
+  Building2,
+  Clock
 } from 'lucide-react';
 import Toast from '../components/Toast';
 
 const Register = () => {
   const navigate = useNavigate();
+  const fileInputRef = useRef(null);
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
-    role: 'patient'
+    role: 'patient',
+    license_number: '',
+    specialization: '',
+    hospital_name: '',
+    certificate_image: ''
   });
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
   const [step, setStep] = useState(1);
 
+  const requiresVerification = formData.role === 'doctor' || formData.role === 'pharmacy';
+  const totalSteps = requiresVerification ? 3 : 2;
+
+  const handleNextFromStep1 = () => {
+    if (!formData.name.trim() || !formData.email.trim() || !formData.password) {
+      setToast({ message: 'Please fill name, email, and password.', type: 'error' });
+      return;
+    }
+    if (formData.password.length < 6) {
+      setToast({ message: 'Password must be at least 6 characters.', type: 'error' });
+      return;
+    }
+    setStep(2);
+  };
+
+  const handleCertificateSelect = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setToast({ message: 'Please upload a JPG, PNG, or WebP image.', type: 'error' });
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setToast({ message: 'Image must be smaller than 8 MB.', type: 'error' });
+      return;
+    }
+
+    try {
+      const compressed = await resizeImageToDataUrl(file, 1024, 0.78);
+      if (compressed.length > 700_000) {
+        // Compress slightly tighter for dense photos
+        const smaller = await resizeImageToDataUrl(file, 850, 0.65);
+        setFormData((prev) => ({ ...prev, certificate_image: smaller }));
+      } else {
+        setFormData((prev) => ({ ...prev, certificate_image: compressed }));
+      }
+    } catch {
+      setToast({ message: 'Failed to process certificate image.', type: 'error' });
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (requiresVerification) {
+      if (formData.license_number.trim().length < 4) {
+        setToast({ message: 'Please enter a valid license/certificate number.', type: 'error' });
+        return;
+      }
+      if (!formData.certificate_image) {
+        setToast({ message: 'Please upload your degree or license certificate image.', type: 'error' });
+        return;
+      }
+    }
+
     setLoading(true);
     try {
-      await registerUser(formData);
+      const payload = {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+        role: formData.role
+      };
+      if (requiresVerification) {
+        payload.license_number = formData.license_number.trim();
+        payload.certificate_image = formData.certificate_image;
+        if (formData.role === 'doctor') {
+          payload.specialization = formData.specialization.trim();
+          payload.hospital_name = formData.hospital_name.trim();
+        }
+      }
+
+      const res = await registerUser(payload);
+      const isPending = res?.verification_status === 'pending';
       setToast({
-        message: '🎉 Account created! Redirecting...',
+        message: isPending
+          ? 'Submitted for admin verification! Redirecting to login...'
+          : 'Account created! Redirecting to login...',
         type: 'success'
       });
-      setTimeout(() => navigate('/login'), 2000);
+      setTimeout(() => navigate('/login'), 2200);
     } catch (error) {
       setToast({
         message: error.response?.data?.detail || 'Registration failed',
@@ -52,37 +137,45 @@ const Register = () => {
 
       <div className="w-full max-w-lg">
         {/* Back */}
-        <Link to="/login" className="inline-flex items-center gap-2 text-white/50 hover:text-white mb-8 group">
+        <Link to="/login" className="inline-flex items-center gap-2 text-white/50 hover:text-white mb-6 group">
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span className="text-sm">Back to Login</span>
         </Link>
 
         <div className="glass-gradient-border">
-          <div className="p-8">
+          <div className="p-6 sm:p-8">
             {/* Header */}
-            <div className="text-center mb-8">
-              <div className="icon-container-blue w-16 h-16 mx-auto mb-4">
-                <Stethoscope className="w-8 h-8 text-blue-400" />
+            <div className="text-center mb-7">
+              <div className="icon-container-blue w-14 h-14 mx-auto mb-4">
+                <Stethoscope className="w-7 h-7 text-blue-400" />
               </div>
-              <h2 className="text-3xl font-bold text-white mb-2">Join MedLocker</h2>
-              <p className="text-white/50">Create your secure healthcare account</p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-1.5">Join MedLocker</h2>
+              <p className="text-sm text-white/50">
+                {step === 3
+                  ? `Upload ${formData.role === 'doctor' ? 'medical' : 'pharmacy'} verification proof`
+                  : 'Create your secure healthcare account'}
+              </p>
             </div>
 
             {/* Progress */}
-            <div className="flex items-center justify-center gap-3 mb-8">
-              {[1, 2].map((s) => (
+            <div className="flex items-center justify-center gap-3 mb-7">
+              {Array.from({ length: totalSteps }, (_, i) => i + 1).map((s) => (
                 <div key={s} className="flex items-center gap-3">
-                  <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-500 ${
-                    step >= s 
-                      ? 'bg-gradient-to-br from-blue-500 to-purple-600 text-white shadow-lg shadow-purple-500/30'
-                      : 'bg-white/5 text-white/30 border border-white/10'
-                  }`}>
+                  <div
+                    className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-500 ${
+                      step >= s
+                        ? 'bg-gradient-to-br from-blue-500 to-purple-600 text-white shadow-lg shadow-purple-500/30'
+                        : 'bg-white/5 text-white/30 border border-white/10'
+                    }`}
+                  >
                     {step > s ? <CheckCircle2 className="w-5 h-5" /> : s}
                   </div>
-                  {s < 2 && (
-                    <div className={`w-10 h-0.5 rounded-full transition-all duration-500 ${
-                      step >= 2 ? 'bg-gradient-to-r from-blue-500 to-purple-600' : 'bg-white/10'
-                    }`}></div>
+                  {s < totalSteps && (
+                    <div
+                      className={`w-10 h-0.5 rounded-full transition-all duration-500 ${
+                        step > s ? 'bg-gradient-to-r from-blue-500 to-purple-600' : 'bg-white/10'
+                      }`}
+                    />
                   )}
                 </div>
               ))}
@@ -95,10 +188,13 @@ const Register = () => {
                     <label className="block text-sm font-medium text-white/70 mb-2 ml-1">Full Name</label>
                     <div className="relative">
                       <User className="absolute left-4 top-3.5 w-5 h-5 text-white/30" />
-                      <input type="text" required className="input-glass input-glass-icon" 
+                      <input
+                        type="text"
+                        required
+                        className="input-glass input-glass-icon"
                         placeholder="Please enter your name"
                         value={formData.name}
-                        onChange={(e) => setFormData({...formData, name: e.target.value})}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       />
                     </div>
                   </div>
@@ -107,10 +203,13 @@ const Register = () => {
                     <label className="block text-sm font-medium text-white/70 mb-2 ml-1">Email</label>
                     <div className="relative">
                       <Mail className="absolute left-4 top-3.5 w-5 h-5 text-white/30" />
-                      <input type="email" required className="input-glass input-glass-icon"
+                      <input
+                        type="email"
+                        required
+                        className="input-glass input-glass-icon"
                         placeholder="Please enter your email"
                         value={formData.email}
-                        onChange={(e) => setFormData({...formData, email: e.target.value})}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       />
                     </div>
                   </div>
@@ -119,17 +218,23 @@ const Register = () => {
                     <label className="block text-sm font-medium text-white/70 mb-2 ml-1">Password</label>
                     <div className="relative">
                       <Lock className="absolute left-4 top-3.5 w-5 h-5 text-white/30" />
-                      <input type="password" required className="input-glass input-glass-icon"
-                        placeholder="Min. 8 characters"
+                      <input
+                        type="password"
+                        required
+                        className="input-glass input-glass-icon"
+                        placeholder="Min. 6 characters"
                         value={formData.password}
-                        onChange={(e) => setFormData({...formData, password: e.target.value})}
+                        onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                       />
                     </div>
-                    <p className="text-xs text-white/30 mt-2 ml-1">Must be at least 8 characters</p>
+                    <p className="text-xs text-white/30 mt-2 ml-1">Must be at least 6 characters</p>
                   </div>
 
-                  <button type="button" onClick={() => setStep(2)}
-                    className="btn-glass-primary w-full py-4 text-base group">
+                  <button
+                    type="button"
+                    onClick={handleNextFromStep1}
+                    className="btn-glass-primary w-full py-3.5 text-base group"
+                  >
                     <span className="flex items-center justify-center gap-2">
                       Continue
                       <Sparkles className="w-4 h-4" />
@@ -144,12 +249,14 @@ const Register = () => {
                     <label className="block text-sm font-medium text-white/70 mb-3 ml-1">Select Your Role</label>
                     <div className="space-y-3">
                       {[
-                        { value: 'patient', label: 'Patient', desc: 'Access medical records', icon: '👤', color: 'blue' },
-                        { value: 'doctor', label: 'Doctor', desc: 'Manage prescriptions', icon: '👨‍⚕️', color: 'green' },
-                        { value: 'pharmacy', label: 'Pharmacy', desc: 'Verify medicines', icon: '💊', color: 'purple' }
+                        { value: 'patient', label: 'Patient', desc: 'Instant access to your medical records', icon: '👤', color: 'blue' },
+                        { value: 'doctor', label: 'Doctor', desc: 'Requires degree & license verification', icon: '👨‍⚕️', color: 'green' },
+                        { value: 'pharmacy', label: 'Pharmacy', desc: 'Requires drug license verification', icon: '💊', color: 'purple' }
                       ].map(({ value, label, desc, icon, color }) => (
-                        <button key={value} type="button"
-                          onClick={() => setFormData({...formData, role: value})}
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => setFormData({ ...formData, role: value })}
                           className={`w-full p-4 rounded-2xl text-left flex items-center gap-4 transition-all duration-300 ${
                             formData.role === value
                               ? `glass-${color} border-2 border-white/30`
@@ -157,12 +264,12 @@ const Register = () => {
                           }`}
                         >
                           <span className="text-2xl">{icon}</span>
-                          <div className="flex-1">
+                          <div className="flex-1 min-w-0">
                             <p className="font-semibold text-white">{label}</p>
-                            <p className="text-sm text-white/50">{desc}</p>
+                            <p className="text-xs sm:text-sm text-white/50">{desc}</p>
                           </div>
                           {formData.role === value && (
-                            <CheckCircle2 className="w-5 h-5 text-blue-400" />
+                            <CheckCircle2 className="w-5 h-5 text-blue-400 flex-shrink-0" />
                           )}
                         </button>
                       ))}
@@ -170,19 +277,181 @@ const Register = () => {
                   </div>
 
                   <div className="flex gap-3 pt-2">
-                    <button type="button" onClick={() => setStep(1)}
-                      className="btn-glass flex-1 py-4">
+                    <button type="button" onClick={() => setStep(1)} className="btn-glass flex-1 py-3.5">
                       Back
                     </button>
-                    <button type="submit" disabled={loading}
-                      className="btn-glass-primary flex-1 py-4">
-                      {loading ? (
-                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mx-auto"></div>
-                      ) : (
-                        <span className="flex items-center justify-center gap-2">
-                          <UserPlus className="w-5 h-5" />
-                          Create Account
+                    {requiresVerification ? (
+                      <button
+                        type="button"
+                        onClick={() => setStep(3)}
+                        className="btn-glass-primary flex-1 py-3.5"
+                      >
+                        <FileBadge2 className="w-4 h-4" />
+                        Verify Identity
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        disabled={loading}
+                        className="btn-glass-primary flex-1 py-3.5"
+                      >
+                        {loading ? (
+                          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mx-auto" />
+                        ) : (
+                          <>
+                            <UserPlus className="w-5 h-5" />
+                            Create Account
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+
+              {step === 3 && requiresVerification && (
+                <>
+                  <div className="px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-400/25 flex items-start gap-2.5 text-xs text-amber-200/90">
+                    <Clock className="w-4 h-4 flex-shrink-0 mt-0.5 text-amber-300" />
+                    <span>
+                      Admin will verify your certificate &amp; number before unlocking{' '}
+                      {formData.role === 'doctor' ? 'prescription writing' : 'medicine dispensing'}.
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-white/70 mb-2 ml-1">
+                      {formData.role === 'doctor'
+                        ? 'Medical License / Registration No. *'
+                        : 'Drug License Number *'}
+                    </label>
+                    <div className="relative">
+                      <FileBadge2 className="absolute left-4 top-3.5 w-5 h-5 text-white/30" />
+                      <input
+                        type="text"
+                        required
+                        className="input-glass input-glass-icon"
+                        placeholder={
+                          formData.role === 'doctor'
+                            ? 'e.g., NMC-2024-12345'
+                            : 'e.g., DL-20B-67890'
+                        }
+                        value={formData.license_number}
+                        onChange={(e) => setFormData({ ...formData, license_number: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  {formData.role === 'doctor' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                          Specialization
+                        </label>
+                        <input
+                          type="text"
+                          className="input-glass py-2.5 text-sm"
+                          placeholder="e.g., Cardiologist"
+                          value={formData.specialization}
+                          onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-white/60 mb-1.5 ml-1">
+                          Hospital / Clinic
+                        </label>
+                        <div className="relative">
+                          <Building2 className="absolute left-3.5 top-3 w-4 h-4 text-white/30" />
+                          <input
+                            type="text"
+                            className="input-glass py-2.5 pl-10 text-sm"
+                            placeholder="e.g., City Hospital"
+                            value={formData.hospital_name}
+                            onChange={(e) => setFormData({ ...formData, hospital_name: e.target.value })}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Certificate Upload */}
+                  <div>
+                    <label className="block text-sm font-medium text-white/70 mb-2 ml-1">
+                      {formData.role === 'doctor'
+                        ? 'Degree / Registration Certificate *'
+                        : 'Drug License Certificate *'}
+                    </label>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={handleCertificateSelect}
+                    />
+
+                    {formData.certificate_image ? (
+                      <div className="relative rounded-2xl overflow-hidden border border-white/20 bg-slate-900/60">
+                        <img
+                          src={formData.certificate_image}
+                          alt="Certificate preview"
+                          className="w-full max-h-52 object-contain bg-slate-950/60"
+                        />
+                        <div className="p-2.5 flex items-center justify-between gap-2 bg-slate-900/90 border-t border-white/10">
+                          <span className="text-xs text-emerald-300 inline-flex items-center gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Certificate attached
+                          </span>
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => fileInputRef.current?.click()}
+                              className="btn-glass py-1.5 px-3 text-xs"
+                            >
+                              Change
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormData((prev) => ({ ...prev, certificate_image: '' }))}
+                              className="btn-glass-danger py-1.5 px-2.5 text-xs"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="w-full p-6 rounded-2xl border-2 border-dashed border-white/20 hover:border-blue-400/50 bg-white/5 hover:bg-white/10 transition-all flex flex-col items-center justify-center gap-2 text-center"
+                      >
+                        <Upload className="w-7 h-7 text-blue-300" />
+                        <span className="text-sm font-medium text-white">
+                          Click to upload certificate image
                         </span>
+                        <span className="text-xs text-white/40">
+                          Clear JPG, PNG, or WebP (max 8 MB)
+                        </span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex gap-3 pt-2">
+                    <button type="button" onClick={() => setStep(2)} className="btn-glass flex-1 py-3.5">
+                      Back
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="btn-glass-primary flex-1 py-3.5"
+                    >
+                      {loading ? (
+                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mx-auto" />
+                      ) : (
+                        <>
+                          <Shield className="w-4 h-4" />
+                          Submit for Review
+                        </>
                       )}
                     </button>
                   </div>
@@ -192,9 +461,9 @@ const Register = () => {
           </div>
         </div>
 
-        <p className="text-center text-white/20 text-xs mt-6 flex items-center justify-center gap-2">
+        <p className="text-center text-white/25 text-xs mt-5 flex items-center justify-center gap-2">
           <Shield className="w-3 h-3" />
-          Protected with enterprise-grade encryption
+          Protected with admin verification &amp; JWT security
         </p>
       </div>
     </div>

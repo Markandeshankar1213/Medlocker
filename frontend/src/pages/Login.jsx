@@ -38,15 +38,19 @@ const Login = () => {
       sessionStorage.setItem('access_token', data.access_token);
       sessionStorage.setItem('role', data.role);
       sessionStorage.setItem('user_id', data.user_id);
+      sessionStorage.setItem('verification_status', data.verification_status || 'approved');
 
-      // 3. Fetch user profile to get real name & email (stores cross-tab friendly)
+      // 3. Fetch user profile to get real name & email
       const user = await getCurrentUser();
       sessionStorage.setItem('user_name', user.name);
       sessionStorage.setItem('user_email', user.email);
       sessionStorage.setItem('user_role', user.role);
 
-      // 4. Redirect to the correct dashboard
-      navigate(`/${data.role}`);
+      // 4. Route unverified doctors/pharmacies to PendingVerification screen
+      const needsReview =
+        (data.role === 'doctor' || data.role === 'pharmacy') &&
+        (data.verification_status || 'approved') !== 'approved';
+      navigate(needsReview ? '/verification-pending' : `/${data.role}`);
     } catch (error) {
       setToast({
         message: error.response?.data?.detail || 'Invalid credentials',

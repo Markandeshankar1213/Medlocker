@@ -138,6 +138,15 @@ const Navbar = () => {
         timestamp: Date.now(),
         read: false
       });
+    } else if (event.type === 'verification_requested' && role === 'admin') {
+      addNotification({
+        id: `verify-${event.user_id}-${Date.now()}`,
+        type: 'created',
+        title: `New ${event.role === 'doctor' ? 'Doctor' : 'Pharmacy'} Verification`,
+        message: `${event.name} • License: ${event.license_number}`,
+        timestamp: Date.now(),
+        read: false
+      });
     }
   });
 

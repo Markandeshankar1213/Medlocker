@@ -33,6 +33,7 @@ def init_db() -> None:
     """Create MongoDB indexes idempotently."""
     db["users"].create_index([("id", ASCENDING)], unique=True)
     db["users"].create_index([("email", ASCENDING)], unique=True)
+    db["users"].create_index([("verification_status", ASCENDING)])
 
     db["patients"].create_index([("id", ASCENDING)], unique=True)
     db["patients"].create_index([("user_id", ASCENDING)], unique=True)

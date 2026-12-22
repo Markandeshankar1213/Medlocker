@@ -7,7 +7,11 @@ class RegisterRequest(BaseModel):
     name: str
     email: EmailStr
     password: str
-    role: str  # patient, doctor, pharmacy, admin
+    role: str  # patient, doctor, pharmacy
+    license_number: Optional[str] = None
+    certificate_image: Optional[str] = None
+    specialization: Optional[str] = None
+    hospital_name: Optional[str] = None
 
 class LoginRequest(BaseModel):
     email: EmailStr
@@ -17,6 +21,8 @@ class LoginResponse(BaseModel):
     access_token: str
     role: str
     user_id: int
+    verification_status: str = "approved"
+    rejection_reason: Optional[str] = None
 
 class TokenData(BaseModel):
     user_id: int

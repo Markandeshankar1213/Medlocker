@@ -2,15 +2,22 @@ from datetime import datetime, timedelta
 import os
 from typing import Optional
 from dotenv import load_dotenv
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from pydantic import BaseModel
+from pymongo import DESCENDING
 from pymongo.database import Database
 
 from app.database import get_db, get_next_id
-from app.models import DOCTORS_COLLECTION, PATIENTS_COLLECTION, USERS_COLLECTION
+from app.models import (
+    AUDIT_LOGS_COLLECTION,
+    DOCTORS_COLLECTION,
+    PATIENTS_COLLECTION,
+    USERS_COLLECTION,
+)
+from app.realtime import manager
 from app.schemas import LoginRequest, LoginResponse, RegisterRequest, TokenData
 
 load_dotenv()
@@ -23,6 +30,29 @@ ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 120))
 
 pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+
+ALLOWED_IMAGE_PREFIXES = (
+    "data:image/jpeg;base64,",
+    "data:image/jpg;base64,",
+    "data:image/png;base64,",
+    "data:image/webp;base64,",
+)
+MAX_AVATAR_LENGTH = 400_000       # ~300 KB base64
+MAX_CERTIFICATE_LENGTH = 700_000  # ~500 KB base64
+
+
+def _validate_image_data_url(data_url: str, max_length: int, label: str = "Image") -> str:
+    if not data_url.startswith(ALLOWED_IMAGE_PREFIXES):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid {label.lower()} format. Use JPG, PNG, or WebP.",
+        )
+    if len(data_url) > max_length:
+        raise HTTPException(
+            status_code=400,
+            detail=f"{label} is too large. Please pick a smaller image.",
+        )
+    return data_url
 
 
 def hash_password(password: str) -> str:
@@ -74,21 +104,69 @@ def get_current_user_role(role: str):
     return dependency
 
 
+def is_user_approved(user: dict) -> bool:
+    """Legacy accounts without verification_status default to approved."""
+    return user.get("verification_status", "approved") == "approved"
+
+
+def _log_audit(db: Database, action: str, actor: str, details: str) -> None:
+    db[AUDIT_LOGS_COLLECTION].insert_one({
+        "id": get_next_id(AUDIT_LOGS_COLLECTION, db),
+        "action": action,
+        "actor": actor,
+        "timestamp": datetime.utcnow(),
+        "details": details,
+    })
+
+
 @router.post("/register", response_model=dict)
-def register(data: RegisterRequest, db: Database = Depends(get_db)):
+def register(
+    data: RegisterRequest,
+    background_tasks: BackgroundTasks,
+    db: Database = Depends(get_db),
+):
     if db[USERS_COLLECTION].find_one({"email": data.email}, {"_id": 1}):
         raise HTTPException(status_code=400, detail="Email already registered")
     if data.role not in ["patient", "doctor", "pharmacy"]:
         raise HTTPException(status_code=400, detail="Invalid role")
 
+    requires_verification = data.role in ["doctor", "pharmacy"]
+    license_number = (data.license_number or "").strip()
+    certificate_image = None
+
+    if requires_verification:
+        if len(license_number) < 4:
+            raise HTTPException(
+                status_code=400,
+                detail="Valid license/certificate number is required.",
+            )
+        if not data.certificate_image:
+            raise HTTPException(
+                status_code=400,
+                detail="Please upload your degree or license certificate image.",
+            )
+        certificate_image = _validate_image_data_url(
+            data.certificate_image, MAX_CERTIFICATE_LENGTH, "Certificate image"
+        )
+
+    verification_status = "pending" if requires_verification else "approved"
+    now = datetime.utcnow()
+
     user_id = get_next_id(USERS_COLLECTION, db)
     user_doc = {
         "id": user_id,
-        "name": data.name,
+        "name": data.name.strip(),
         "email": data.email,
         "password_hash": hash_password(data.password),
         "role": data.role,
         "wallet_address": None,
+        "verification_status": verification_status,
+        "license_number": license_number if requires_verification else None,
+        "certificate_image": certificate_image,
+        "rejection_reason": None,
+        "submitted_at": now if requires_verification else None,
+        "reviewed_at": None,
+        "reviewed_by": None,
     }
     db[USERS_COLLECTION].insert_one(user_doc)
 
@@ -97,7 +175,7 @@ def register(data: RegisterRequest, db: Database = Depends(get_db)):
         patient_doc = {
             "id": get_next_id(PATIENTS_COLLECTION, db),
             "user_id": user_id,
-            "full_name": data.name,
+            "full_name": data.name.strip(),
             "dob": "",
             "gender": "",
             "blood_group": "",
@@ -111,12 +189,35 @@ def register(data: RegisterRequest, db: Database = Depends(get_db)):
         doctor_doc = {
             "id": get_next_id(DOCTORS_COLLECTION, db),
             "user_id": user_id,
-            "specialization": "",
-            "hospital_name": "",
+            "specialization": (data.specialization or "").strip(),
+            "hospital_name": (data.hospital_name or "").strip(),
         }
         db[DOCTORS_COLLECTION].insert_one(doctor_doc)
 
-    return {"id": user_id, "email": data.email, "role": data.role}
+    if requires_verification:
+        _log_audit(
+            db,
+            "VERIFICATION_SUBMITTED",
+            data.email,
+            f"New {data.role} verification request (license: {license_number})",
+        )
+        background_tasks.add_task(
+            manager.broadcast,
+            {
+                "type": "verification_requested",
+                "user_id": user_id,
+                "role": data.role,
+                "name": user_doc["name"],
+                "license_number": license_number,
+            },
+        )
+
+    return {
+        "id": user_id,
+        "email": data.email,
+        "role": data.role,
+        "verification_status": verification_status,
+    }
 
 
 @router.post("/login", response_model=LoginResponse)
@@ -130,6 +231,8 @@ def login(data: LoginRequest, db: Database = Depends(get_db)):
         "access_token": token,
         "role": user["role"],
         "user_id": user["id"],
+        "verification_status": user.get("verification_status", "approved"),
+        "rejection_reason": user.get("rejection_reason"),
     }
 
 
@@ -142,13 +245,16 @@ class UpdateProfileRequest(BaseModel):
     avatar_url: Optional[str] = None
 
 
-ALLOWED_AVATAR_PREFIXES = (
-    "data:image/jpeg;base64,",
-    "data:image/jpg;base64,",
-    "data:image/png;base64,",
-    "data:image/webp;base64,",
-)
-MAX_AVATAR_LENGTH = 400_000  # ~300 KB base64
+class ResubmitVerificationRequest(BaseModel):
+    license_number: str
+    certificate_image: str
+    specialization: Optional[str] = None
+    hospital_name: Optional[str] = None
+
+
+class VerificationReviewRequest(BaseModel):
+    action: str  # "approve" or "reject"
+    reason: Optional[str] = None
 
 
 def _build_me_response(user: dict, db: Database) -> dict:
@@ -158,6 +264,11 @@ def _build_me_response(user: dict, db: Database) -> dict:
         "email": user["email"],
         "role": user["role"],
         "avatar_url": user.get("avatar_url"),
+        "verification_status": user.get("verification_status", "approved"),
+        "license_number": user.get("license_number"),
+        "rejection_reason": user.get("rejection_reason"),
+        "submitted_at": user["submitted_at"].isoformat() if user.get("submitted_at") else None,
+        "reviewed_at": user["reviewed_at"].isoformat() if user.get("reviewed_at") else None,
     }
     if user["role"] == "doctor":
         doctor = db[DOCTORS_COLLECTION].find_one(
@@ -207,17 +318,9 @@ def update_my_user(
         if data.avatar_url == "":
             user_updates["avatar_url"] = None
         else:
-            if not data.avatar_url.startswith(ALLOWED_AVATAR_PREFIXES):
-                raise HTTPException(
-                    status_code=400,
-                    detail="Invalid image format. Use JPG, PNG, or WebP.",
-                )
-            if len(data.avatar_url) > MAX_AVATAR_LENGTH:
-                raise HTTPException(
-                    status_code=400,
-                    detail="Image is too large. Please pick a smaller image.",
-                )
-            user_updates["avatar_url"] = data.avatar_url
+            user_updates["avatar_url"] = _validate_image_data_url(
+                data.avatar_url, MAX_AVATAR_LENGTH, "Image"
+            )
 
     if user_updates:
         db[USERS_COLLECTION].update_one(
@@ -248,4 +351,238 @@ def update_my_user(
     return {
         "message": "Profile updated successfully",
         "user": _build_me_response(updated_user, db),
+    }
+
+
+@router.post("/verification/resubmit")
+def resubmit_verification(
+    data: ResubmitVerificationRequest,
+    background_tasks: BackgroundTasks,
+    current_user: dict = Depends(get_current_user),
+    db: Database = Depends(get_db),
+):
+    if current_user["role"] not in ["doctor", "pharmacy"]:
+        raise HTTPException(
+            status_code=403,
+            detail="Only doctors and pharmacies require verification.",
+        )
+
+    license_number = data.license_number.strip()
+    if len(license_number) < 4:
+        raise HTTPException(
+            status_code=400,
+            detail="Valid license/certificate number is required.",
+        )
+    certificate_image = _validate_image_data_url(
+        data.certificate_image, MAX_CERTIFICATE_LENGTH, "Certificate image"
+    )
+
+    now = datetime.utcnow()
+    db[USERS_COLLECTION].update_one(
+        {"id": current_user["id"]},
+        {
+            "$set": {
+                "license_number": license_number,
+                "certificate_image": certificate_image,
+                "verification_status": "pending",
+                "rejection_reason": None,
+                "submitted_at": now,
+                "reviewed_at": None,
+                "reviewed_by": None,
+            }
+        },
+    )
+
+    if current_user["role"] == "doctor":
+        doc_updates = {}
+        if data.specialization is not None:
+            doc_updates["specialization"] = data.specialization.strip()
+        if data.hospital_name is not None:
+            doc_updates["hospital_name"] = data.hospital_name.strip()
+        if doc_updates:
+            db[DOCTORS_COLLECTION].update_one(
+                {"user_id": current_user["id"]},
+                {"$set": doc_updates},
+            )
+
+    _log_audit(
+        db,
+        "VERIFICATION_RESUBMITTED",
+        current_user["email"],
+        f"Resubmitted {current_user['role']} certificate (license: {license_number})",
+    )
+    background_tasks.add_task(
+        manager.broadcast,
+        {
+            "type": "verification_requested",
+            "user_id": current_user["id"],
+            "role": current_user["role"],
+            "name": current_user["name"],
+            "license_number": license_number,
+        },
+    )
+    return {"message": "Verification resubmitted successfully", "verification_status": "pending"}
+
+
+# ======================== ADMIN VERIFICATION ROUTES ========================
+
+@router.get("/admin/verifications")
+def list_verifications(
+    status_filter: str = Query("all", alias="status"),
+    db: Database = Depends(get_db),
+    current_admin: dict = Depends(get_current_user_role("admin")),
+):
+    query: dict = {"role": {"$in": ["doctor", "pharmacy"]}}
+    if status_filter in ["pending", "approved", "rejected"]:
+        if status_filter == "approved":
+            query["$or"] = [
+                {"verification_status": "approved"},
+                {"verification_status": {"$exists": False}},
+            ]
+        else:
+            query["verification_status"] = status_filter
+
+    users = list(
+        db[USERS_COLLECTION]
+        .find(
+            query,
+            {
+                "_id": 0,
+                "password_hash": 0,
+                "certificate_image": 0,
+                "avatar_url": 0,
+            },
+        )
+        .sort([("submitted_at", DESCENDING), ("id", DESCENDING)])
+    )
+
+    doctor_map = {
+        d["user_id"]: d
+        for d in db[DOCTORS_COLLECTION].find({}, {"_id": 0})
+    }
+
+    # Count pending overall for badge
+    pending_count = db[USERS_COLLECTION].count_documents({
+        "role": {"$in": ["doctor", "pharmacy"]},
+        "verification_status": "pending",
+    })
+
+    items = []
+    for u in users:
+        doc_info = doctor_map.get(u["id"], {}) if u["role"] == "doctor" else {}
+        items.append({
+            "id": u["id"],
+            "name": u["name"],
+            "email": u["email"],
+            "role": u["role"],
+            "verification_status": u.get("verification_status", "approved"),
+            "license_number": u.get("license_number"),
+            "rejection_reason": u.get("rejection_reason"),
+            "specialization": doc_info.get("specialization", ""),
+            "hospital_name": doc_info.get("hospital_name", ""),
+            "submitted_at": u["submitted_at"].isoformat() if u.get("submitted_at") else None,
+            "reviewed_at": u["reviewed_at"].isoformat() if u.get("reviewed_at") else None,
+            "reviewed_by": u.get("reviewed_by"),
+        })
+
+    # Show pending requests first
+    order = {"pending": 0, "rejected": 1, "approved": 2}
+    items.sort(key=lambda x: order.get(x["verification_status"], 3))
+
+    return {"pending_count": pending_count, "items": items}
+
+
+@router.get("/admin/verifications/{user_id}")
+def get_verification_detail(
+    user_id: int,
+    db: Database = Depends(get_db),
+    current_admin: dict = Depends(get_current_user_role("admin")),
+):
+    user = db[USERS_COLLECTION].find_one(
+        {"id": user_id, "role": {"$in": ["doctor", "pharmacy"]}},
+        {"_id": 0, "password_hash": 0},
+    )
+    if not user:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    doctor_info = (
+        db[DOCTORS_COLLECTION].find_one({"user_id": user_id}, {"_id": 0})
+        if user["role"] == "doctor"
+        else None
+    )
+    return {
+        "id": user["id"],
+        "name": user["name"],
+        "email": user["email"],
+        "role": user["role"],
+        "verification_status": user.get("verification_status", "approved"),
+        "license_number": user.get("license_number"),
+        "certificate_image": user.get("certificate_image"),
+        "rejection_reason": user.get("rejection_reason"),
+        "specialization": doctor_info.get("specialization", "") if doctor_info else "",
+        "hospital_name": doctor_info.get("hospital_name", "") if doctor_info else "",
+        "submitted_at": user["submitted_at"].isoformat() if user.get("submitted_at") else None,
+        "reviewed_at": user["reviewed_at"].isoformat() if user.get("reviewed_at") else None,
+        "reviewed_by": user.get("reviewed_by"),
+    }
+
+
+@router.patch("/admin/verifications/{user_id}")
+def review_verification(
+    user_id: int,
+    data: VerificationReviewRequest,
+    background_tasks: BackgroundTasks,
+    db: Database = Depends(get_db),
+    current_admin: dict = Depends(get_current_user_role("admin")),
+):
+    if data.action not in ["approve", "reject"]:
+        raise HTTPException(status_code=400, detail="Action must be 'approve' or 'reject'")
+
+    target = db[USERS_COLLECTION].find_one(
+        {"id": user_id, "role": {"$in": ["doctor", "pharmacy"]}},
+        {"_id": 0, "password_hash": 0, "certificate_image": 0},
+    )
+    if not target:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    new_status = "approved" if data.action == "approve" else "rejected"
+    reason = (data.reason or "").strip() if new_status == "rejected" else None
+    now = datetime.utcnow()
+
+    db[USERS_COLLECTION].update_one(
+        {"id": user_id},
+        {
+            "$set": {
+                "verification_status": new_status,
+                "rejection_reason": reason,
+                "reviewed_at": now,
+                "reviewed_by": current_admin["email"],
+            }
+        },
+    )
+
+    _log_audit(
+        db,
+        f"VERIFICATION_{new_status.upper()}",
+        current_admin["email"],
+        f"{new_status.capitalize()} {target['role']} {target['email']}"
+        + (f" — Reason: {reason}" if reason else ""),
+    )
+
+    background_tasks.add_task(
+        manager.broadcast,
+        {
+            "type": "verification_updated",
+            "user_id": user_id,
+            "role": target["role"],
+            "verification_status": new_status,
+            "rejection_reason": reason,
+        },
+    )
+
+    return {
+        "message": f"Account {new_status} successfully",
+        "user_id": user_id,
+        "verification_status": new_status,
+        "rejection_reason": reason,
     }
