@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { loginUser, getCurrentUser } from '../api/auth';
 import {
   Stethoscope,
@@ -14,16 +14,11 @@ import {
 import Toast from '../components/Toast';
 import GoogleAuthButton from '../components/GoogleAuthButton';
 
-const VALID_ROLES = ['patient', 'doctor', 'pharmacy'];
-
 const Login = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const initialRole = searchParams.get('role');
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
-    role: VALID_ROLES.includes(initialRole) ? initialRole : 'patient'
+    password: ''
   });
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
@@ -32,8 +27,8 @@ const Login = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      // 1. Authenticate and get token
-      const data = await loginUser(formData.email, formData.password);
+      // 1. Authenticate and get token (backend resolves true role from DB)
+      const data = await loginUser(formData.email.trim(), formData.password);
 
       // 2. Store basic session data
       sessionStorage.setItem('access_token', data.access_token);
@@ -75,54 +70,28 @@ const Login = () => {
 
         {/* Clean Standalone Login Card */}
         <div className="glass-gradient-border">
-          <div className="p-8">
+          <div className="p-6 sm:p-8">
             {/* Header */}
             <div className="text-center mb-8">
               <div className="icon-container-blue w-14 h-14 mx-auto mb-4">
                 <Stethoscope className="w-7 h-7 text-blue-400" />
               </div>
               <h2 className="text-2xl font-bold text-white mb-1.5">Sign in to MedLocker</h2>
-              <p className="text-sm text-white/50">Enter your credentials to open your dashboard</p>
+              <p className="text-sm text-white/50">Enter your email &amp; password to open your dashboard</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Role Selector */}
-              <div>
-                <label className="block text-sm font-medium text-white/70 mb-2.5 ml-1">
-                  Account Role
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { value: 'patient', label: 'Patient' },
-                    { value: 'doctor', label: 'Doctor' },
-                    { value: 'pharmacy', label: 'Pharm' }
-                  ].map(({ value, label }) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => setFormData({ ...formData, role: value })}
-                      className={`py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-medium transition-all duration-300 ${
-                        formData.role === value
-                          ? 'bg-gradient-to-br from-blue-500 to-purple-600 text-white shadow-lg shadow-purple-500/30'
-                          : 'bg-white/5 text-white/55 hover:bg-white/10 border border-white/10'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* Email */}
               <div>
                 <label className="block text-sm font-medium text-white/70 mb-2 ml-1">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-3.5 w-5 h-5 text-white/30" />
+                  <Mail className="absolute left-4 top-3.5 w-5 h-5 text-white/40 z-10 pointer-events-none" />
                   <input
                     type="email"
                     required
+                    autoComplete="email"
                     className="input-glass input-glass-icon"
                     placeholder="Enter your email"
                     value={formData.email}
@@ -137,10 +106,11 @@ const Login = () => {
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-3.5 w-5 h-5 text-white/30" />
+                  <Lock className="absolute left-4 top-3.5 w-5 h-5 text-white/40 z-10 pointer-events-none" />
                   <input
                     type="password"
                     required
+                    autoComplete="current-password"
                     className="input-glass input-glass-icon"
                     placeholder="Enter your password"
                     value={formData.password}

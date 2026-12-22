@@ -7,7 +7,7 @@ from pymongo import DESCENDING
 from pymongo.database import Database
 
 from app.ai import generate_text, is_valid_ai_summary
-from app.auth import get_current_user
+from app.auth import get_current_user, is_user_approved
 from app.database import get_db, get_next_id
 from app.models import PATIENTS_COLLECTION, PRESCRIPTIONS_COLLECTION
 from app.schemas import PatientCreate, PatientResponse, QRResponse, SummaryResponse
@@ -16,6 +16,25 @@ from app.utils import generate_patient_qr_code
 load_dotenv()
 
 router = APIRouter(prefix="/patients", tags=["Patients"])
+
+
+def _assert_can_access_patient(patient: dict, current_user: dict) -> None:
+    """Enforce strict ownership and verification checks for patient data."""
+    role = current_user["role"]
+    if role == "patient":
+        if patient.get("user_id") != current_user["id"]:
+            raise HTTPException(status_code=403, detail="You can only access your own records")
+        return
+    if role in ["doctor", "pharmacy"]:
+        if not is_user_approved(current_user):
+            raise HTTPException(
+                status_code=403,
+                detail=f"Your {role} account is pending admin verification.",
+            )
+        return
+    if role == "admin":
+        return
+    raise HTTPException(status_code=403, detail="Insufficient permissions")
 
 
 @router.get("/{patient_id}/summary", response_model=SummaryResponse)
@@ -28,6 +47,7 @@ async def get_patient_summary(
     patient = db[PATIENTS_COLLECTION].find_one({"id": patient_id}, {"_id": 0})
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
+    _assert_can_access_patient(patient, current_user)
 
     now = datetime.utcnow()
     updated_at = patient.get("ai_summary_updated_at")
@@ -174,6 +194,7 @@ def get_patient(
     patient = db[PATIENTS_COLLECTION].find_one({"id": patient_id}, {"_id": 0})
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
+    _assert_can_access_patient(patient, current_user)
 
     prescriptions = list(
         db[PRESCRIPTIONS_COLLECTION]
@@ -210,9 +231,10 @@ def get_patient_qr(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    patient = db[PATIENTS_COLLECTION].find_one({"id": patient_id}, {"_id": 1})
+    patient = db[PATIENTS_COLLECTION].find_one({"id": patient_id}, {"_id": 0, "id": 1, "user_id": 1})
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
+    _assert_can_access_patient(patient, current_user)
     qr_str = generate_patient_qr_code(patient_id)
     return {"qr_code": qr_str}
 
@@ -222,7 +244,19 @@ class QRRequest(BaseModel):
 
 
 @router.post("/qr/lookup")
-def lookup_qr(data: QRRequest, db: Database = Depends(get_db)):
+def lookup_qr(
+    data: QRRequest,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    if current_user["role"] not in ["doctor", "pharmacy", "admin"]:
+        raise HTTPException(status_code=403, detail="Only verified doctors, pharmacies, or admins can look up QR codes")
+    if current_user["role"] in ["doctor", "pharmacy"] and not is_user_approved(current_user):
+        raise HTTPException(
+            status_code=403,
+            detail=f"Your {current_user['role']} account is pending admin verification.",
+        )
+
     qr_string = data.qr_string
     if not qr_string.startswith("patient_"):
         raise HTTPException(status_code=400, detail="Invalid QR code")

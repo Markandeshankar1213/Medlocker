@@ -299,6 +299,19 @@
     box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
   }
 
+  /* Keep browser-autofilled inputs matching dark glass theme */
+  .input-glass:-webkit-autofill,
+  .input-glass:-webkit-autofill:hover,
+  .input-glass:-webkit-autofill:focus,
+  .input-glass:-webkit-autofill:active {
+    -webkit-text-fill-color: #ffffff !important;
+    caret-color: #ffffff;
+    -webkit-box-shadow: 0 0 0 1000px #1e2449 inset !important;
+    box-shadow: 0 0 0 1000px #1e2449 inset !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
   .input-glass-icon {
     @apply pl-12;
   }
