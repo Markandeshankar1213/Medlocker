@@ -3,6 +3,7 @@ import Navbar from '../components/Navbar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Toast from '../components/Toast';
 import QRScannerModal from '../components/QRScannerModal';
+import ChainVerifyModal from '../components/ChainVerifyModal';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getPatientDetails, getPatientSummary, lookupQR } from '../api/patient';
 import { createPrescription } from '../api/prescription';
@@ -37,6 +38,7 @@ const DoctorDashboard = () => {
   const [toast, setToast] = useState(null);
   const [currentPatientId, setCurrentPatientId] = useState(null);
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [verifyOpen, setVerifyOpen] = useState(false);
   
   const [diagnosis, setDiagnosis] = useState('');
   const [medicines, setMedicines] = useState([
@@ -191,6 +193,12 @@ const DoctorDashboard = () => {
         onClose={() => setScannerOpen(false)}
         onScan={handleQRScanned}
       />
+      <ChainVerifyModal
+        isOpen={verifyOpen}
+        onClose={() => setVerifyOpen(false)}
+        patientId={currentPatientId}
+        patientName={patientData?.full_name}
+      />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Header */}
@@ -339,10 +347,20 @@ const DoctorDashboard = () => {
 
               {/* Medical History */}
               <div className="glass-strong p-6">
-                <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-blue-400" />
-                  Medical History
-                </h3>
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-blue-400" />
+                    Medical History
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setVerifyOpen(true)}
+                    className="btn-glass py-1.5 px-3 text-xs border-emerald-400/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300"
+                  >
+                    <Shield className="w-3.5 h-3.5" />
+                    Verify Chain
+                  </button>
+                </div>
                 
                 {patientData.prescriptions?.length > 0 ? (
                   <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2">

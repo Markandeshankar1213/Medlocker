@@ -3,6 +3,7 @@ import Navbar from '../components/Navbar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Toast from '../components/Toast';
 import QRScannerModal from '../components/QRScannerModal';
+import ChainVerifyModal from '../components/ChainVerifyModal';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getPatientDetails } from '../api/patient';
 import { dispensePrescription } from '../api/pharmacy';
@@ -30,6 +31,7 @@ const PharmacyDashboard = () => {
   const [dispensing, setDispensing] = useState(false);
   const [toast, setToast] = useState(null);
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [verifyOpen, setVerifyOpen] = useState(false);
 
   const refreshPatientById = useCallback(async (id, showToast = false) => {
     if (!id) return;
@@ -138,6 +140,12 @@ const PharmacyDashboard = () => {
         isOpen={scannerOpen}
         onClose={() => setScannerOpen(false)}
         onScan={handleQRScanned}
+      />
+      <ChainVerifyModal
+        isOpen={verifyOpen}
+        onClose={() => setVerifyOpen(false)}
+        patientId={patientData?.id}
+        patientName={patientData?.full_name}
       />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -266,10 +274,20 @@ const PharmacyDashboard = () => {
 
             {/* Prescription Details */}
             <div className="glass-gradient-border p-6">
-              <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-                <Package className="w-6 h-6 text-teal-400" />
-                Active Prescription
-              </h3>
+              <div className="flex items-center justify-between gap-3 mb-6">
+                <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                  <Package className="w-6 h-6 text-teal-400" />
+                  Active Prescription
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setVerifyOpen(true)}
+                  className="btn-glass py-1.5 px-3 text-xs border-emerald-400/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300"
+                >
+                  <Shield className="w-3.5 h-3.5" />
+                  Verify Chain
+                </button>
+              </div>
 
               {activePrescription ? (
                 <div className="space-y-6">

@@ -4,9 +4,10 @@ import Navbar from '../components/Navbar';
 import QRDisplay from '../components/QRDisplay';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Toast from '../components/Toast';
+import ChainVerifyModal from '../components/ChainVerifyModal';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getMyPatientProfile, getPatientDetails, getPatientQR } from '../api/patient';
-import { FileText, Calendar, Activity, AlertCircle, Clock } from 'lucide-react';
+import { FileText, Calendar, Activity, AlertCircle, Clock, ShieldCheck } from 'lucide-react';
 
 const PatientDashboard = () => {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ const PatientDashboard = () => {
   const [activeTab, setActiveTab] = useState('history');
   const [patientId, setPatientId] = useState(null);
   const [toast, setToast] = useState(null);
+  const [verifyOpen, setVerifyOpen] = useState(false);
 
   // Memoize the fetch function so it can be called from the event listener
   const fetchPatientData = useCallback(async () => {
@@ -95,6 +97,12 @@ const PatientDashboard = () => {
     <div className="min-h-screen">
       <Navbar />
       {toast && <Toast {...toast} onClose={() => setToast(null)} />}
+      <ChainVerifyModal
+        isOpen={verifyOpen}
+        onClose={() => setVerifyOpen(false)}
+        patientId={patientId}
+        patientName={patientData?.full_name}
+      />
       
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Welcome Section */}
@@ -135,26 +143,36 @@ const PatientDashboard = () => {
           <div className="lg:col-span-2">
             <div className="glass-card p-6">
               {/* Tabs */}
-              <div className="flex space-x-4 mb-6 border-b border-gray-200">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-6 border-b border-gray-200 pb-1">
+                <div className="flex space-x-4">
+                  <button
+                    onClick={() => setActiveTab('history')}
+                    className={`pb-3 px-4 text-sm font-medium transition-all duration-300 ${
+                      activeTab === 'history'
+                        ? 'text-primary-600 border-b-2 border-primary-600'
+                        : 'text-gray-500 hover:text-gray-700'
+                    }`}
+                  >
+                    Medical History
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('prescriptions')}
+                    className={`pb-3 px-4 text-sm font-medium transition-all duration-300 ${
+                      activeTab === 'prescriptions'
+                        ? 'text-primary-600 border-b-2 border-primary-600'
+                        : 'text-gray-500 hover:text-gray-700'
+                    }`}
+                  >
+                    Active Prescriptions
+                  </button>
+                </div>
                 <button
-                  onClick={() => setActiveTab('history')}
-                  className={`pb-3 px-4 text-sm font-medium transition-all duration-300 ${
-                    activeTab === 'history'
-                      ? 'text-primary-600 border-b-2 border-primary-600'
-                      : 'text-gray-500 hover:text-gray-700'
-                  }`}
+                  type="button"
+                  onClick={() => setVerifyOpen(true)}
+                  className="mb-2 btn-glass py-1.5 px-3 text-xs border-emerald-400/35 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300"
                 >
-                  Medical History
-                </button>
-                <button
-                  onClick={() => setActiveTab('prescriptions')}
-                  className={`pb-3 px-4 text-sm font-medium transition-all duration-300 ${
-                    activeTab === 'prescriptions'
-                      ? 'text-primary-600 border-b-2 border-primary-600'
-                      : 'text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  Active Prescriptions
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  Verify Chain
                 </button>
               </div>
 

@@ -1,6 +1,6 @@
 from datetime import datetime
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
-from pymongo import DESCENDING
+from pymongo import ASCENDING, DESCENDING
 from pymongo.database import Database
 
 from app.auth import get_current_user, is_user_approved
@@ -11,8 +11,9 @@ from app.models import (
     PATIENTS_COLLECTION,
     PRESCRIPTIONS_COLLECTION,
 )
+from app.patients import _assert_can_access_patient
 from app.realtime import manager
-from app.schemas import PrescriptionCreate
+from app.schemas import PrescriptionCreate, PrescriptionItemCreate
 from app.utils import compute_prescription_hash
 
 router = APIRouter(prefix="/prescriptions", tags=["Prescriptions"])
@@ -102,4 +103,80 @@ def create_prescription(
         "current_hash": new_hash,
         "blockchain_tx": blockchain_tx,
         "previous_hash": previous_hash,
+    }
+
+
+@router.get("/verify/{patient_id}")
+def verify_prescription_chain(
+    patient_id: int,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Recompute and verify every SHA-256 hash link in a patient's prescription chain."""
+    patient = db[PATIENTS_COLLECTION].find_one({"id": patient_id}, {"_id": 0})
+    if not patient:
+        raise HTTPException(status_code=404, detail="Patient not found")
+    _assert_can_access_patient(patient, current_user)
+
+    prescriptions = list(
+        db[PRESCRIPTIONS_COLLECTION]
+        .find({"patient_id": patient_id}, {"_id": 0})
+        .sort([("created_at", ASCENDING), ("id", ASCENDING)])
+    )
+
+    expected_previous = "GENESIS"
+    blocks = []
+    broken_count = 0
+
+    for p in prescriptions:
+        items_for_hash = [
+            PrescriptionItemCreate(
+                medicine=item.get("medicine", ""),
+                dosage=item.get("dosage"),
+                duration=item.get("duration"),
+                quantity=item.get("quantity"),
+            )
+            for item in p.get("items", [])
+        ]
+        stored_previous = p.get("previous_hash") or ""
+        stored_hash = p.get("current_hash") or ""
+        previous_match = stored_previous == expected_previous
+        expected_hash = compute_prescription_hash(stored_previous, p.get("diagnosis", ""), items_for_hash)
+        hash_match = stored_hash == expected_hash
+
+        # Strict integrity: both link pointer and recomputed payload hash must match
+        is_valid = previous_match and hash_match
+        error = None
+        if not previous_match and not hash_match:
+            error = "Previous hash link broken AND prescription data modified."
+        elif not previous_match:
+            error = "Previous hash link broken (record inserted/deleted/reordered)."
+        elif not hash_match:
+            error = "Prescription data modified after signing (SHA-256 mismatch)."
+
+        if not is_valid:
+            broken_count += 1
+
+        blocks.append({
+            "id": p["id"],
+            "diagnosis": p.get("diagnosis", ""),
+            "created_at": p["created_at"].isoformat() if p.get("created_at") else None,
+            "is_dispensed": p.get("is_dispensed", False),
+            "previous_hash": stored_previous,
+            "expected_previous": expected_previous,
+            "current_hash": stored_hash,
+            "expected_hash": expected_hash,
+            "valid": is_valid,
+            "error": error,
+        })
+        expected_previous = stored_hash
+
+    return {
+        "patient_id": patient_id,
+        "patient_name": patient.get("full_name"),
+        "total_prescriptions": len(blocks),
+        "chain_valid": broken_count == 0,
+        "broken_count": broken_count,
+        "checked_at": datetime.utcnow().isoformat(),
+        "blocks": blocks,
     }
