@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 import os
+import secrets
 from typing import Optional
 from dotenv import load_dotenv
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
@@ -585,4 +586,208 @@ def review_verification(
         "user_id": user_id,
         "verification_status": new_status,
         "rejection_reason": reason,
+    }
+
+
+# ======================== GOOGLE OAUTH (SMART ROLE GATE) ========================
+
+class GoogleAuthRequest(BaseModel):
+    credential: str
+
+
+class GoogleCompleteRequest(BaseModel):
+    signup_ticket: str
+    role: str  # patient, doctor, pharmacy
+    license_number: Optional[str] = None
+    certificate_image: Optional[str] = None
+    specialization: Optional[str] = None
+    hospital_name: Optional[str] = None
+
+
+def _verify_google_id_token(credential: str) -> dict:
+    google_client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    if not google_client_id:
+        raise HTTPException(
+            status_code=503,
+            detail="Google Sign-In is not configured on the server.",
+        )
+
+    from google.auth.transport import requests as google_requests
+    from google.oauth2 import id_token
+
+    try:
+        id_info = id_token.verify_oauth2_token(
+            credential,
+            google_requests.Request(),
+            google_client_id,
+        )
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid Google token.")
+
+    email = (id_info.get("email") or "").strip().lower()
+    if not email or not id_info.get("email_verified"):
+        raise HTTPException(status_code=401, detail="Google email is not verified.")
+
+    return {
+        "email": email,
+        "name": (id_info.get("name") or email.split("@")[0]).strip(),
+        "picture": id_info.get("picture"),
+    }
+
+
+def _create_google_signup_ticket(info: dict) -> str:
+    expire = datetime.utcnow() + timedelta(minutes=15)
+    payload = {
+        "type": "google_signup",
+        "email": info["email"],
+        "name": info["name"],
+        "picture": info.get("picture"),
+        "exp": expire,
+    }
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def _decode_google_signup_ticket(ticket: str) -> dict:
+    try:
+        payload = jwt.decode(ticket, SECRET_KEY, algorithms=[ALGORITHM])
+    except JWTError:
+        raise HTTPException(
+            status_code=401,
+            detail="Google signup session expired. Please try again.",
+        )
+    if payload.get("type") != "google_signup" or not payload.get("email"):
+        raise HTTPException(status_code=401, detail="Invalid signup ticket.")
+    return payload
+
+
+@router.post("/google")
+def google_login(data: GoogleAuthRequest, db: Database = Depends(get_db)):
+    info = _verify_google_id_token(data.credential)
+    user = db[USERS_COLLECTION].find_one({"email": info["email"]}, {"_id": 0})
+
+    if user:
+        token = create_access_token({"user_id": user["id"], "role": user["role"]})
+        return {
+            "status": "login",
+            "access_token": token,
+            "role": user["role"],
+            "user_id": user["id"],
+            "verification_status": user.get("verification_status", "approved"),
+            "rejection_reason": user.get("rejection_reason"),
+        }
+
+    # New user: do NOT create an account until they pick a role (and upload license if doctor/pharmacy)
+    return {
+        "status": "new_user",
+        "signup_ticket": _create_google_signup_ticket(info),
+        "email": info["email"],
+        "name": info["name"],
+        "picture": info.get("picture"),
+    }
+
+
+@router.post("/google/complete")
+def google_complete_signup(
+    data: GoogleCompleteRequest,
+    background_tasks: BackgroundTasks,
+    db: Database = Depends(get_db),
+):
+    info = _decode_google_signup_ticket(data.signup_ticket)
+    email = info["email"].strip().lower()
+    name = (info.get("name") or email.split("@")[0]).strip()
+    picture = info.get("picture")
+
+    if db[USERS_COLLECTION].find_one({"email": email}, {"_id": 1}):
+        raise HTTPException(status_code=400, detail="Email already registered")
+    if data.role not in ["patient", "doctor", "pharmacy"]:
+        raise HTTPException(status_code=400, detail="Invalid role")
+
+    requires_verification = data.role in ["doctor", "pharmacy"]
+    license_number = (data.license_number or "").strip()
+    certificate_image = None
+
+    if requires_verification:
+        if len(license_number) < 4:
+            raise HTTPException(
+                status_code=400,
+                detail="Valid license/certificate number is required.",
+            )
+        if not data.certificate_image:
+            raise HTTPException(
+                status_code=400,
+                detail="Please upload your degree or license certificate image.",
+            )
+        certificate_image = _validate_image_data_url(
+            data.certificate_image, MAX_CERTIFICATE_LENGTH, "Certificate image"
+        )
+
+    verification_status = "pending" if requires_verification else "approved"
+    now = datetime.utcnow()
+    user_id = get_next_id(USERS_COLLECTION, db)
+
+    user_doc = {
+        "id": user_id,
+        "name": name,
+        "email": email,
+        "password_hash": hash_password(secrets.token_urlsafe(32)),
+        "auth_provider": "google",
+        "role": data.role,
+        "wallet_address": None,
+        "avatar_url": picture if picture and picture.startswith("https://") else None,
+        "verification_status": verification_status,
+        "license_number": license_number if requires_verification else None,
+        "certificate_image": certificate_image,
+        "rejection_reason": None,
+        "submitted_at": now if requires_verification else None,
+        "reviewed_at": None,
+        "reviewed_by": None,
+    }
+    db[USERS_COLLECTION].insert_one(user_doc)
+
+    if data.role == "patient":
+        db[PATIENTS_COLLECTION].insert_one({
+            "id": get_next_id(PATIENTS_COLLECTION, db),
+            "user_id": user_id,
+            "full_name": name,
+            "dob": "",
+            "gender": "",
+            "blood_group": "",
+            "allergies": "",
+            "emergency_contact": "",
+            "ai_summary_cache": None,
+            "ai_summary_updated_at": None,
+        })
+    elif data.role == "doctor":
+        db[DOCTORS_COLLECTION].insert_one({
+            "id": get_next_id(DOCTORS_COLLECTION, db),
+            "user_id": user_id,
+            "specialization": (data.specialization or "").strip(),
+            "hospital_name": (data.hospital_name or "").strip(),
+        })
+
+    if requires_verification:
+        _log_audit(
+            db,
+            "VERIFICATION_SUBMITTED",
+            email,
+            f"New Google {data.role} verification request (license: {license_number})",
+        )
+        background_tasks.add_task(
+            manager.broadcast,
+            {
+                "type": "verification_requested",
+                "user_id": user_id,
+                "role": data.role,
+                "name": name,
+                "license_number": license_number,
+            },
+        )
+
+    token = create_access_token({"user_id": user_id, "role": data.role})
+    return {
+        "access_token": token,
+        "role": data.role,
+        "user_id": user_id,
+        "verification_status": verification_status,
+        "rejection_reason": None,
     }

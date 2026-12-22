@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Landing from './pages/Landing';
@@ -28,8 +29,10 @@ function ProtectedRoute({ children, allowedRole, requireApproved = true }) {
   return children;
 }
 
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+
 function App() {
-  return (
+  const routes = (
     <BrowserRouter>
       <AppUpdatePrompt />
       <Routes>
@@ -69,6 +72,13 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
+  );
+
+  if (!GOOGLE_CLIENT_ID) return routes;
+  return (
+    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+      {routes}
+    </GoogleOAuthProvider>
   );
 }
 

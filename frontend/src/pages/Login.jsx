@@ -12,6 +12,7 @@ import {
   UserPlus
 } from 'lucide-react';
 import Toast from '../components/Toast';
+import GoogleAuthButton from '../components/GoogleAuthButton';
 
 const VALID_ROLES = ['patient', 'doctor', 'pharmacy'];
 
@@ -168,6 +169,13 @@ const Login = () => {
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
               </button>
             </form>
+
+            {/* Google Sign-In */}
+            <div className="mt-5">
+              <GoogleAuthButton
+                onError={(msg) => setToast({ message: msg, type: 'error' })}
+              />
+            </div>
 
             {/* Register Link */}
             <div className="mt-7 pt-6 border-t border-white/10 text-center">

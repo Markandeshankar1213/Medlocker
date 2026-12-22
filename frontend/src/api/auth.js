@@ -23,3 +23,13 @@ export const resubmitVerification = async (payload) => {
   const response = await apiClient.post('/auth/verification/resubmit', payload);
   return response.data;
 };
+
+export const googleAuth = async (credential) => {
+  const response = await apiClient.post('/auth/google', { credential });
+  return response.data;
+};
+
+export const completeGoogleSignup = async (payload) => {
+  const response = await apiClient.post('/auth/google/complete', payload);
+  return response.data;
+};

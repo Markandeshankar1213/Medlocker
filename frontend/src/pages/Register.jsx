@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { registerUser } from '../api/auth';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { registerUser, completeGoogleSignup, getCurrentUser } from '../api/auth';
 import { ALLOWED_IMAGE_TYPES, resizeImageToDataUrl } from '../utils/imageUtils';
 import {
   Mail,
@@ -19,14 +19,18 @@ import {
   Clock
 } from 'lucide-react';
 import Toast from '../components/Toast';
+import GoogleAuthButton from '../components/GoogleAuthButton';
 
 const Register = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const fileInputRef = useRef(null);
 
+  const [googleSignup, setGoogleSignup] = useState(location.state?.googleSignup || null);
+
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
+    name: location.state?.googleSignup?.name || '',
+    email: location.state?.googleSignup?.email || '',
     password: '',
     role: 'patient',
     license_number: '',
@@ -36,7 +40,7 @@ const Register = () => {
   });
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(location.state?.googleSignup ? 2 : 1);
 
   const requiresVerification = formData.role === 'doctor' || formData.role === 'pharmacy';
   const totalSteps = requiresVerification ? 3 : 2;
@@ -106,6 +110,45 @@ const Register = () => {
 
     setLoading(true);
     try {
+      // Google Smart Role Gate completion (no password needed; account created after role + license check)
+      if (googleSignup) {
+        const gPayload = {
+          signup_ticket: googleSignup.signup_ticket,
+          role: formData.role
+        };
+        if (requiresVerification) {
+          gPayload.license_number = formData.license_number.trim();
+          gPayload.certificate_image = formData.certificate_image;
+          if (formData.role === 'doctor') {
+            gPayload.specialization = formData.specialization.trim();
+            gPayload.hospital_name = formData.hospital_name.trim();
+          }
+        }
+
+        const data = await completeGoogleSignup(gPayload);
+        sessionStorage.setItem('access_token', data.access_token);
+        sessionStorage.setItem('role', data.role);
+        sessionStorage.setItem('user_id', data.user_id);
+        sessionStorage.setItem('verification_status', data.verification_status || 'approved');
+
+        const user = await getCurrentUser();
+        sessionStorage.setItem('user_name', user.name);
+        sessionStorage.setItem('user_email', user.email);
+        sessionStorage.setItem('user_role', user.role);
+
+        const needsReview =
+          (data.role === 'doctor' || data.role === 'pharmacy') &&
+          (data.verification_status || 'approved') !== 'approved';
+        setToast({
+          message: needsReview
+            ? 'Submitted for admin verification!'
+            : 'Account created! Opening your dashboard...',
+          type: 'success'
+        });
+        setTimeout(() => navigate(needsReview ? '/verification-pending' : `/${data.role}`), 900);
+        return;
+      }
+
       const payload = {
         name: formData.name.trim(),
         email: formData.email.trim(),
@@ -165,6 +208,38 @@ const Register = () => {
                   : 'Create your secure healthcare account'}
               </p>
             </div>
+
+            {/* Verified Google identity banner during Role Gate completion */}
+            {googleSignup && (
+              <div className="mb-6 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/25 flex items-center gap-3">
+                {googleSignup.picture ? (
+                  <img
+                    src={googleSignup.picture}
+                    alt={googleSignup.name}
+                    className="w-10 h-10 rounded-full object-cover border border-white/20 flex-shrink-0"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                    <User className="w-5 h-5 text-emerald-300" />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-white truncate">{googleSignup.name}</p>
+                  <p className="text-xs text-emerald-200/80 truncate">{googleSignup.email} • Verified by Google</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGoogleSignup(null);
+                    setStep(1);
+                    setFormData((prev) => ({ ...prev, name: '', email: '' }));
+                  }}
+                  className="text-xs text-white/50 hover:text-white px-2 py-1"
+                >
+                  Change
+                </button>
+              </div>
+            )}
 
             {/* Progress */}
             <div className="flex items-center justify-center gap-3 mb-7">
@@ -250,6 +325,20 @@ const Register = () => {
                       <Sparkles className="w-4 h-4" />
                     </span>
                   </button>
+
+                  <GoogleAuthButton
+                    label="signup_with"
+                    onError={(msg) => setToast({ message: msg, type: 'error' })}
+                    onNewUser={(data) => {
+                      setGoogleSignup(data);
+                      setFormData((prev) => ({
+                        ...prev,
+                        name: data.name || '',
+                        email: data.email || ''
+                      }));
+                      setStep(2);
+                    }}
+                  />
                 </>
               )}
 
@@ -287,9 +376,11 @@ const Register = () => {
                   </div>
 
                   <div className="flex gap-3 pt-2">
-                    <button type="button" onClick={() => setStep(1)} className="btn-glass flex-1 py-3.5">
-                      Back
-                    </button>
+                    {!googleSignup && (
+                      <button type="button" onClick={() => setStep(1)} className="btn-glass flex-1 py-3.5">
+                        Back
+                      </button>
+                    )}
                     {requiresVerification ? (
                       <button
                         key="step2-verify"
