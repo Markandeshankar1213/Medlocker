@@ -15,6 +15,7 @@ from app.models import PATIENTS_COLLECTION, USERS_COLLECTION
 from app.patients import router as patients_router
 from app.prescriptions import router as prescriptions_router
 from app.realtime import manager
+from app.scribe import router as scribe_router
 
 
 @asynccontextmanager
@@ -64,6 +65,7 @@ app.include_router(patients_router)
 app.include_router(prescriptions_router)
 app.include_router(dispense_router)
 app.include_router(analytics_router)
+app.include_router(scribe_router)
 
 
 @app.websocket("/ws")
