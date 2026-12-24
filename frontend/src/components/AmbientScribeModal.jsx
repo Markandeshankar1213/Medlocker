@@ -26,6 +26,7 @@ import {
 import { generatePaperReportMarkdown } from '../utils/researchReport';
 
 const LOCAL_BENCH_KEY = 'medlocker_scribe_benchmarks_v1';
+const RESEARCH_MODE = import.meta.env.VITE_RESEARCH_MODE === 'true';
 
 const formatDuration = (sec) => {
   const mins = Math.floor(sec / 60);
@@ -373,7 +374,9 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
               </div>
               <p className="text-xs text-slate-500 mt-0.5 truncate">
                 {patient?.full_name ? `Consultation with ${patient.full_name} • ` : ''}
-                Runs directly in your browser (laptop &amp; mobile) — optional Cloud comparison
+                {RESEARCH_MODE
+                  ? 'On-device browser mode with optional Cloud research comparison'
+                  : 'Private on-device voice transcription for clinical notes'}
               </p>
             </div>
           </div>
@@ -392,8 +395,14 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
         <div className="flex flex-wrap gap-2 mt-4">
           {[
             { id: 'record', label: '1. Record Audio', icon: Mic },
-            { id: 'review', label: '2. Transcript, SOAP & Compare', icon: FileText },
-            { id: 'benchmarks', label: '3. Research Metrics', icon: BarChart3 }
+            {
+              id: 'review',
+              label: RESEARCH_MODE ? '2. Transcript, SOAP & Compare' : '2. Transcript & Note',
+              icon: FileText
+            },
+            ...(RESEARCH_MODE
+              ? [{ id: 'benchmarks', label: '3. Research Metrics', icon: BarChart3 }]
+              : [])
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -450,15 +459,19 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Speech Model (Cached Offline)
+                  {RESEARCH_MODE ? 'Speech Model (Cached Offline)' : 'Recognition Mode'}
                 </label>
                 <select
                   className="select-glass py-2.5 text-sm"
                   value={browserModelSize}
                   onChange={(e) => setBrowserModelSize(e.target.value)}
                 >
-                  <option value="tiny">Tiny (~40 MB • Fastest)</option>
-                  <option value="base">Base (~75 MB • Better HI+EN)</option>
+                  <option value="tiny">
+                    {RESEARCH_MODE ? 'Tiny (~40 MB • Fastest)' : 'Fast Mode (Recommended)'}
+                  </option>
+                  <option value="base">
+                    {RESEARCH_MODE ? 'Base (~75 MB • Better HI+EN)' : 'High Accuracy (HI + EN)'}
+                  </option>
                 </select>
               </div>
 
@@ -468,7 +481,7 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
                 </label>
                 <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800 flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 flex-shrink-0" />
-                  On-Device + Optional Cloud Compare
+                  {RESEARCH_MODE ? 'On-Device + Optional Cloud Compare' : '100% Private On-Device'}
                 </div>
               </div>
             </div>
@@ -583,7 +596,7 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
               </div>
             ) : (
               <>
-                {telemetry && (
+                {RESEARCH_MODE && telemetry && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
                     <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                       <p className="text-sm font-bold text-slate-900">{telemetry.rtf ?? '—'}x</p>
@@ -741,7 +754,8 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
                   )}
                 </div>
 
-                {/* Optional Hybrid Cloud Baseline Comparison */}
+                {/* Optional Hybrid Cloud Baseline Comparison (shown in Research Mode only) */}
+                {RESEARCH_MODE && (
                 <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -838,6 +852,7 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
                     </div>
                   )}
                 </div>
+                )}
 
                 {soapNote && (
                   <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
@@ -869,7 +884,8 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
                   </div>
                 )}
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200">
+                <div className={`flex flex-col sm:flex-row sm:items-center ${RESEARCH_MODE ? 'justify-between' : 'justify-end'} gap-3 pt-3 border-t border-slate-200`}>
+                  {RESEARCH_MODE && (
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-medium text-slate-600">Rate draft:</span>
                     <div className="flex items-center gap-0.5">
@@ -907,6 +923,7 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
                       )}
                     </button>
                   </div>
+                  )}
 
                   <button
                     type="button"
@@ -923,8 +940,8 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
           </div>
         )}
 
-        {/* TAB 3: RESEARCH BENCHMARKS */}
-        {activeTab === 'benchmarks' && (
+        {/* TAB 3: RESEARCH BENCHMARKS (shown in Research Mode only) */}
+        {RESEARCH_MODE && activeTab === 'benchmarks' && (
           <div className="mt-5 space-y-4">
             {!benchSummary || benchSummary.total_runs === 0 ? (
               <div className="py-10 text-center text-slate-400">
