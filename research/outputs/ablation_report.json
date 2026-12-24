@@ -1,0 +1,110 @@
+{
+  "systems": {
+    "No Guard (Raw Keyword Baseline)": {
+      "n_cases": 30,
+      "precision": 0.465,
+      "recall": 1.0,
+      "f1": 0.6284,
+      "f1_ci95": [
+        0.5956,
+        0.6617
+      ],
+      "negation_preservation": 0.0,
+      "negation_ci95": [
+        0.0,
+        0.0
+      ],
+      "critical_negation_flips": 71,
+      "total_negated_mentions": 71,
+      "flip_rate": 1.0,
+      "by_language": {
+        "auto": {
+          "n": 10,
+          "f1": 0.6155,
+          "negation_preservation": 0.0,
+          "critical_flips": 21,
+          "total_negated": 21
+        },
+        "en": {
+          "n": 10,
+          "f1": 0.6293,
+          "negation_preservation": 0.0,
+          "critical_flips": 27,
+          "total_negated": 27
+        },
+        "hi": {
+          "n": 10,
+          "f1": 0.6405,
+          "negation_preservation": 0.0,
+          "critical_flips": 23,
+          "total_negated": 23
+        }
+      }
+    },
+    "With Bilingual NegEx Safety Guard": {
+      "n_cases": 30,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "f1_ci95": [
+        1.0,
+        1.0
+      ],
+      "negation_preservation": 1.0,
+      "negation_ci95": [
+        1.0,
+        1.0
+      ],
+      "critical_negation_flips": 0,
+      "total_negated_mentions": 71,
+      "flip_rate": 0.0,
+      "by_language": {
+        "auto": {
+          "n": 10,
+          "f1": 1.0,
+          "negation_preservation": 1.0,
+          "critical_flips": 0,
+          "total_negated": 21
+        },
+        "en": {
+          "n": 10,
+          "f1": 1.0,
+          "negation_preservation": 1.0,
+          "critical_flips": 0,
+          "total_negated": 27
+        },
+        "hi": {
+          "n": 10,
+          "f1": 1.0,
+          "negation_preservation": 1.0,
+          "critical_flips": 0,
+          "total_negated": 23
+        }
+      }
+    }
+  },
+  "paired_tests_with_vs_without_guard": {
+    "f1_mean_gain": 0.3716,
+    "f1_gain_ci95": [
+      0.3377,
+      0.4039
+    ],
+    "f1_wilcoxon": {
+      "n_nonzero": 30,
+      "w_stat": 0,
+      "z_score": -4.782,
+      "p_value_two_sided": 0.0
+    },
+    "negation_mean_gain": 1.0,
+    "negation_gain_ci95": [
+      1.0,
+      1.0
+    ],
+    "negation_wilcoxon": {
+      "n_nonzero": 30,
+      "w_stat": 0,
+      "z_score": -4.782,
+      "p_value_two_sided": 0.0
+    }
+  }
+}

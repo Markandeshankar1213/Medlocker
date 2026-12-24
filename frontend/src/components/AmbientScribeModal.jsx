@@ -13,7 +13,8 @@ import {
   CheckCircle2,
   UserRound,
   Stethoscope,
-  Cloud
+  Cloud,
+  Download
 } from 'lucide-react';
 import { runCloudBaselineSummarize } from '../api/scribe';
 import { transcribeInBrowser } from '../utils/browserWhisper';
@@ -932,6 +933,57 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
               </div>
             ) : (
               <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-slate-500">
+                    Export directly to <code className="font-mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded">research/results/runs.csv</code> for automated paper tables.
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const headers = [
+                          'timestamp', 'model_size', 'llm_model', 'language', 'device',
+                          'audio_duration_s', 'stt_latency_s', 'llm_latency_s', 'rtf',
+                          'peak_ram_mb', 'negations_detected', 'clinician_rating',
+                          'edit_distance_chars', 'term_f1', 'negation_preservation'
+                        ];
+                        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                        const csv = [
+                          headers.join(','),
+                          ...benchLogs.map((row) => headers.map((h) => esc(row[h])).join(','))
+                        ].join('\n');
+                        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'runs.csv';
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      }}
+                      className="btn-glass py-1.5 px-3 text-xs border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Export CSV
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const blob = new Blob([JSON.stringify(benchLogs, null, 2)], { type: 'application/json' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'runs.json';
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      }}
+                      className="btn-glass py-1.5 px-3 text-xs"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Export JSON
+                    </button>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
                     <p className="text-xl font-bold text-slate-900">{benchSummary.total_runs}</p>

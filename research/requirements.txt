@@ -1,0 +1,4 @@
+# Optional plotting dependency (evaluate_research.py runs stats & tables using pure Python stdlib too!)
+matplotlib>=3.8.0
+numpy>=1.26.0
+scipy>=1.11.0

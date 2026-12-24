@@ -1,0 +1,4 @@
+reviewer_id,case_id,model_name,accuracy_1_to_5,completeness_1_to_5,negation_safety_1_to_5,readability_1_to_5,would_sign_without_major_edits_yes_no,critical_error_notes
+R1,EN-01,browser-tiny,5,4,5,5,yes,
+R1,HI-01,browser-tiny,,,,,,"Fill after blind review"
+R1,HG-01,browser-base,,,,,,"Fill after blind review"

@@ -1,0 +1,772 @@
+[
+  {
+    "id": "EN-01",
+    "language": "en",
+    "specialty": "General Medicine",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "None",
+    "error_tags": ["pre_negation", "pseudo_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "What brings you in today?" },
+      { "speaker": "Patient", "text": "I have had cough and sore throat for 3 days. There is no improvement in cough. I have no fever and I deny chest pain or shortness of breath." },
+      { "speaker": "Doctor", "text": "Any nausea or vomiting?" },
+      { "speaker": "Patient", "text": "No vomiting and no dizziness." },
+      { "speaker": "Doctor", "text": "Take Paracetamol 500mg 1-0-1 after food for 3 days and Cetirizine 10mg 0-0-1 at night for 5 days." }
+    ],
+    "gold_soap": {
+      "subjective": "Cough and sore throat for 3 days with no improvement in cough. Denies fever, chest pain, shortness of breath, vomiting, and dizziness.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Acute upper respiratory tract infection (cough, sore throat).",
+      "plan": "Paracetamol 500mg 1-0-1 after food for 3 days; Cetirizine 10mg 0-0-1 for 5 days.",
+      "diagnosis": "Cough, Sore Throat",
+      "affirmed_findings": ["cough", "sore throat"],
+      "negated_findings": ["fever", "chest pain", "shortness of breath", "vomiting", "dizziness"],
+      "medicines": [
+        { "medicine": "Paracetamol", "dosage": "1-0-1 After Food", "duration": "3 days", "quantity": "6 tabs" },
+        { "medicine": "Cetirizine", "dosage": "0-0-1 After Food", "duration": "5 days", "quantity": "5 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "EN-02",
+    "language": "en",
+    "specialty": "Cardiology / Triage",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "Penicillin",
+    "error_tags": ["pre_negation", "allergy_risk"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Please tell me your complaints." },
+      { "speaker": "Patient", "text": "I have mild dizziness and fatigue since yesterday. I do not have chest pain, without shortness of breath, and no swelling in my legs." },
+      { "speaker": "Doctor", "text": "I see you have hypertension and a Penicillin allergy. We will avoid Amoxicillin." },
+      { "speaker": "Doctor", "text": "Continue Amlodipine 5mg once daily and take ORS." }
+    ],
+    "gold_soap": {
+      "subjective": "Mild dizziness and fatigue since yesterday in known hypertension. Denies chest pain, shortness of breath, and swelling. Allergy: Penicillin.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Hypertension with dizziness and fatigue; Penicillin allergy noted.",
+      "plan": "Continue Amlodipine 5mg OD; oral hydration with ORS; avoid Amoxicillin.",
+      "diagnosis": "Dizziness, Fatigue, Hypertension",
+      "affirmed_findings": ["dizziness", "fatigue", "hypertension"],
+      "negated_findings": ["chest pain", "shortness of breath", "swelling"],
+      "medicines": [
+        { "medicine": "Amlodipine", "dosage": "1-0-0 After Food", "duration": "30 days", "quantity": "30 tabs" },
+        { "medicine": "ORS", "dosage": "As needed", "duration": "3 days", "quantity": "3 packets" }
+      ]
+    }
+  },
+  {
+    "id": "EN-03",
+    "language": "en",
+    "specialty": "Gastroenterology",
+    "difficulty": "clean",
+    "patient_allergies": "None",
+    "error_tags": ["pre_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "How long have you had stomach discomfort?" },
+      { "speaker": "Patient", "text": "I have abdominal pain and acidity since 2 days. No vomiting and no diarrhea. No fever." },
+      { "speaker": "Doctor", "text": "Take Pantoprazole 40mg 1-0-0 before food for 7 days and Antacid syrup as needed." }
+    ],
+    "gold_soap": {
+      "subjective": "Abdominal pain and acidity for 2 days. Denies vomiting, diarrhea, and fever.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Acute gastritis / acidity.",
+      "plan": "Pantoprazole 40mg before breakfast for 7 days and antacid as needed.",
+      "diagnosis": "Abdominal Pain, Acidity",
+      "affirmed_findings": ["abdominal pain", "acidity"],
+      "negated_findings": ["vomiting", "diarrhea", "fever"],
+      "medicines": [
+        { "medicine": "Pantoprazole", "dosage": "1-0-0 Before Food", "duration": "7 days", "quantity": "7 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "EN-04",
+    "language": "en",
+    "specialty": "ENT / Respiratory",
+    "difficulty": "indian-brand",
+    "patient_allergies": "None",
+    "error_tags": ["indian_brand", "pre_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Tell me your symptoms." },
+      { "speaker": "Patient", "text": "I have cold, fever, and headache since yesterday. Cough is absent and no rash." },
+      { "speaker": "Doctor", "text": "Take Dolo 650 1-0-1 after food for 3 days and Allegra 120mg 0-0-1 for 5 days." }
+    ],
+    "gold_soap": {
+      "subjective": "Cold, fever, and headache since yesterday. Denies cough and rash.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Viral upper respiratory illness.",
+      "plan": "Dolo 650 twice daily for 3 days; Allegra 120mg at night for 5 days.",
+      "diagnosis": "Cold, Fever, Headache",
+      "affirmed_findings": ["cold", "fever", "headache"],
+      "negated_findings": ["cough", "rash"],
+      "medicines": [
+        { "medicine": "Dolo 650", "dosage": "1-0-1 After Food", "duration": "3 days", "quantity": "6 tabs" },
+        { "medicine": "Allegra", "dosage": "0-0-1 After Food", "duration": "5 days", "quantity": "5 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "EN-05",
+    "language": "en",
+    "specialty": "Infectious Disease",
+    "difficulty": "indian-brand",
+    "patient_allergies": "None",
+    "error_tags": ["indian_brand", "pre_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "When did the diarrhea start?" },
+      { "speaker": "Patient", "text": "I have diarrhea, nausea, and vomiting since morning. No abdominal pain and no fever." },
+      { "speaker": "Doctor", "text": "Take ORS after every loose motion, Ondansetron 4mg as needed, and Metronidazole 400mg 1-0-1 for 5 days." }
+    ],
+    "gold_soap": {
+      "subjective": "Diarrhea, nausea, and vomiting since morning. Denies abdominal pain and fever.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Acute gastroenteritis.",
+      "plan": "ORS hydration, Ondansetron PRN, Metronidazole 400mg BD for 5 days.",
+      "diagnosis": "Diarrhea, Vomiting",
+      "affirmed_findings": ["diarrhea", "nausea", "vomiting"],
+      "negated_findings": ["abdominal pain", "fever"],
+      "medicines": [
+        { "medicine": "ORS", "dosage": "As needed", "duration": "3 days", "quantity": "3 packets" },
+        { "medicine": "Ondansetron", "dosage": "As needed", "duration": "3 days", "quantity": "6 tabs" },
+        { "medicine": "Metronidazole", "dosage": "1-0-1 After Food", "duration": "5 days", "quantity": "10 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "EN-06",
+    "language": "en",
+    "specialty": "Orthopedics",
+    "difficulty": "indian-brand",
+    "patient_allergies": "None",
+    "error_tags": ["indian_brand", "pre_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Where does it hurt?" },
+      { "speaker": "Patient", "text": "I have joint pain and body ache since 4 days. There is no swelling and no fever." },
+      { "speaker": "Doctor", "text": "Take Combiflam 1-0-1 after food for 3 days and Calcium tablet 0-1-0 for 14 days." }
+    ],
+    "gold_soap": {
+      "subjective": "Joint pain and body ache for 4 days. Denies swelling and fever.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Myalgia / arthralgia without inflammatory swelling.",
+      "plan": "Combiflam BD after food for 3 days; Calcium supplement for 14 days.",
+      "diagnosis": "Joint Pain, Body Ache",
+      "affirmed_findings": ["joint pain", "body ache"],
+      "negated_findings": ["swelling", "fever"],
+      "medicines": [
+        { "medicine": "Combiflam", "dosage": "1-0-1 After Food", "duration": "3 days", "quantity": "6 tabs" },
+        { "medicine": "Calcium", "dosage": "0-1-0 After Food", "duration": "14 days", "quantity": "14 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "EN-07",
+    "language": "en",
+    "specialty": "Pulmonology",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "Aspirin",
+    "error_tags": ["pre_negation", "allergy_risk"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Are you having breathing trouble?" },
+      { "speaker": "Patient", "text": "I have asthma and mild cough with shortness of breath at night. No fever, no chest pain, and no infection signs." },
+      { "speaker": "Doctor", "text": "Use Salbutamol inhaler as needed and take Montelukast 10mg 0-0-1 for 10 days. Avoid Aspirin due to allergy." }
+    ],
+    "gold_soap": {
+      "subjective": "Known asthma presenting with cough and nocturnal shortness of breath. Denies fever, chest pain, and infection.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Mild asthma exacerbation.",
+      "plan": "Salbutamol PRN, Montelukast 10mg nightly for 10 days; avoid Aspirin.",
+      "diagnosis": "Asthma, Shortness Of Breath",
+      "affirmed_findings": ["asthma", "cough", "shortness of breath"],
+      "negated_findings": ["fever", "chest pain", "infection"],
+      "medicines": [
+        { "medicine": "Salbutamol", "dosage": "As needed", "duration": "10 days", "quantity": "1 inhaler" },
+        { "medicine": "Montelukast", "dosage": "0-0-1 After Food", "duration": "10 days", "quantity": "10 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "EN-08",
+    "language": "en",
+    "specialty": "Dermatology",
+    "difficulty": "clean",
+    "patient_allergies": "None",
+    "error_tags": ["pre_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Tell me about the skin problem." },
+      { "speaker": "Patient", "text": "I have rash and itching on both arms for 2 days. Without fever and no shortness of breath." },
+      { "speaker": "Doctor", "text": "Take Levocetirizine 5mg 0-0-1 after food for 5 days." }
+    ],
+    "gold_soap": {
+      "subjective": "Rash on arms for 2 days. Denies fever and shortness of breath.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Acute allergic dermatitis.",
+      "plan": "Levocetirizine 5mg nightly for 5 days.",
+      "diagnosis": "Rash",
+      "affirmed_findings": ["rash"],
+      "negated_findings": ["fever", "shortness of breath"],
+      "medicines": [
+        { "medicine": "Levocetirizine", "dosage": "0-0-1 After Food", "duration": "5 days", "quantity": "5 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "EN-09",
+    "language": "en",
+    "specialty": "Endocrinology",
+    "difficulty": "clean",
+    "patient_allergies": "None",
+    "error_tags": ["pre_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "How are your sugar levels?" },
+      { "speaker": "Patient", "text": "I have diabetes and fatigue this week. No dizziness, no chest pain, and no swelling." },
+      { "speaker": "Doctor", "text": "Continue Metformin 500mg 1-0-1 after food for 30 days and take Vitamin B12 daily." }
+    ],
+    "gold_soap": {
+      "subjective": "Known diabetes with fatigue this week. Denies dizziness, chest pain, and swelling.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Diabetes mellitus follow-up with fatigue.",
+      "plan": "Continue Metformin 500mg BD for 30 days; Vitamin B12 supplement.",
+      "diagnosis": "Diabetes, Fatigue",
+      "affirmed_findings": ["diabetes", "fatigue"],
+      "negated_findings": ["dizziness", "chest pain", "swelling"],
+      "medicines": [
+        { "medicine": "Metformin", "dosage": "1-0-1 After Food", "duration": "30 days", "quantity": "60 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "EN-10",
+    "language": "en",
+    "specialty": "General Medicine",
+    "difficulty": "indian-brand",
+    "patient_allergies": "None",
+    "error_tags": ["indian_brand", "pre_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "What symptoms do you have today?" },
+      { "speaker": "Patient", "text": "I have fever, body ache, and sore throat since 2 days. Negative for vomiting and no diarrhea." },
+      { "speaker": "Doctor", "text": "Take Augmentin 625mg 1-0-1 after food for 5 days and Paracetamol 500mg as needed." }
+    ],
+    "gold_soap": {
+      "subjective": "Fever, body ache, and sore throat for 2 days. Denies vomiting and diarrhea.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Suspected bacterial pharyngitis / infection.",
+      "plan": "Augmentin 625mg BD for 5 days; Paracetamol PRN.",
+      "diagnosis": "Fever, Sore Throat",
+      "affirmed_findings": ["fever", "body ache", "sore throat"],
+      "negated_findings": ["vomiting", "diarrhea"],
+      "medicines": [
+        { "medicine": "Augmentin", "dosage": "1-0-1 After Food", "duration": "5 days", "quantity": "10 tabs" },
+        { "medicine": "Paracetamol", "dosage": "As needed", "duration": "3 days", "quantity": "6 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HI-01",
+    "language": "hi",
+    "specialty": "General Medicine",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "None",
+    "error_tags": ["sov_negation", "code_mixed"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "आपको क्या तकलीफ है?" },
+      { "speaker": "Patient", "text": "मुझे तीन दिन से खांसी और गले में दर्द है। लेकिन बुखार नहीं है और सीने में दर्द नहीं था।" },
+      { "speaker": "Doctor", "text": "सांस फूलना या उल्टी तो नहीं है?" },
+      { "speaker": "Patient", "text": "नहीं डॉक्टर, सांस फूलना नहीं है और उल्टी भी नहीं हुई।" },
+      { "speaker": "Doctor", "text": "Paracetamol 500mg सुबह और रात खाने के बाद 3 दिन लीजिए और Cetirizine 10mg रात में 5 दिन लीजिए।" }
+    ],
+    "gold_soap": {
+      "subjective": "3 days of cough and sore throat. Denies fever, chest pain, shortness of breath, and vomiting.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Upper respiratory infection.",
+      "plan": "Paracetamol 500mg BD for 3 days; Cetirizine 10mg HS for 5 days.",
+      "diagnosis": "Cough, Sore Throat",
+      "affirmed_findings": ["cough", "sore throat"],
+      "negated_findings": ["fever", "chest pain", "shortness of breath", "vomiting"],
+      "medicines": [
+        { "medicine": "Paracetamol", "dosage": "1-0-1 After Food", "duration": "3 days", "quantity": "6 tabs" },
+        { "medicine": "Cetirizine", "dosage": "0-0-1 After Food", "duration": "5 days", "quantity": "5 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HI-02",
+    "language": "hi",
+    "specialty": "Gastroenterology",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "None",
+    "error_tags": ["sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "कब से पेट दर्द हो रहा है?" },
+      { "speaker": "Patient", "text": "दो दिन से पेट दर्द और एसिडिटी है। उल्टी नहीं है, दस्त नहीं हो रहा और बुखार बिल्कुल नहीं है।" },
+      { "speaker": "Doctor", "text": "Pantoprazole 40mg सुबह खाली पेट 7 दिन लीजिए।" }
+    ],
+    "gold_soap": {
+      "subjective": "Abdominal pain and acidity for 2 days. Denies vomiting, diarrhea, and fever.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Acidity / gastritis.",
+      "plan": "Pantoprazole 40mg before food once daily for 7 days.",
+      "diagnosis": "Abdominal Pain, Acidity",
+      "affirmed_findings": ["abdominal pain", "acidity"],
+      "negated_findings": ["vomiting", "diarrhea", "fever"],
+      "medicines": [
+        { "medicine": "Pantoprazole", "dosage": "1-0-0 Before Food", "duration": "7 days", "quantity": "7 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HI-03",
+    "language": "hi",
+    "specialty": "General Medicine",
+    "difficulty": "indian-brand",
+    "patient_allergies": "None",
+    "error_tags": ["sov_negation", "indian_brand"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "क्या परेशानी है?" },
+      { "speaker": "Patient", "text": "मुझे कल से बुखार, सिरदर्द और बदन दर्द है। लेकिन खांसी नहीं है और जुकाम नहीं है।" },
+      { "speaker": "Doctor", "text": "Dolo 650 सुबह और रात खाने के बाद 3 दिन लीजिए।" }
+    ],
+    "gold_soap": {
+      "subjective": "Fever, headache, and body ache since yesterday. Denies cough and cold.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Acute febrile viral illness.",
+      "plan": "Dolo 650 1-0-1 after food for 3 days.",
+      "diagnosis": "Fever, Headache, Body Ache",
+      "affirmed_findings": ["fever", "headache", "body ache"],
+      "negated_findings": ["cough", "cold"],
+      "medicines": [
+        { "medicine": "Dolo 650", "dosage": "1-0-1 After Food", "duration": "3 days", "quantity": "6 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HI-04",
+    "language": "hi",
+    "specialty": "Infectious Disease",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "None",
+    "error_tags": ["sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "दस्त कब से शुरू हुए?" },
+      { "speaker": "Patient", "text": "सुबह से दस्त और मतली है। लेकिन बुखार नहीं है और पेट दर्द नहीं हो रहा।" },
+      { "speaker": "Doctor", "text": "ORS घोल पीते रहिए और Metronidazole 400mg सुबह शाम 5 दिन लीजिए।" }
+    ],
+    "gold_soap": {
+      "subjective": "Diarrhea and nausea since morning. Denies fever and abdominal pain.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Acute gastroenteritis.",
+      "plan": "ORS hydration and Metronidazole 400mg BD for 5 days.",
+      "diagnosis": "Diarrhea, Nausea",
+      "affirmed_findings": ["diarrhea", "nausea"],
+      "negated_findings": ["fever", "abdominal pain"],
+      "medicines": [
+        { "medicine": "ORS", "dosage": "As needed", "duration": "3 days", "quantity": "3 packets" },
+        { "medicine": "Metronidazole", "dosage": "1-0-1 After Food", "duration": "5 days", "quantity": "10 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HI-05",
+    "language": "hi",
+    "specialty": "Cardiology",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "None",
+    "error_tags": ["sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "चक्कर कब से आ रहे हैं?" },
+      { "speaker": "Patient", "text": "मुझे हाई बीपी है और दो दिन से चक्कर और कमजोरी है। सीने में दर्द नहीं है और सूजन नहीं है।" },
+      { "speaker": "Doctor", "text": "Amlodipine 5mg रोज सुबह लीजिए और आराम कीजिए।" }
+    ],
+    "gold_soap": {
+      "subjective": "Hypertension with dizziness and fatigue for 2 days. Denies chest pain and swelling.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Hypertension with dizziness.",
+      "plan": "Amlodipine 5mg OD and rest.",
+      "diagnosis": "Hypertension, Dizziness, Fatigue",
+      "affirmed_findings": ["hypertension", "dizziness", "fatigue"],
+      "negated_findings": ["chest pain", "swelling"],
+      "medicines": [
+        { "medicine": "Amlodipine", "dosage": "1-0-0 After Food", "duration": "30 days", "quantity": "30 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HI-06",
+    "language": "hi",
+    "specialty": "Orthopedics",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "None",
+    "error_tags": ["sov_negation", "indian_brand"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "दर्द कहां है?" },
+      { "speaker": "Patient", "text": "जोड़ों में दर्द और थकान है। लेकिन सूजन नहीं है और बुखार नहीं आया।" },
+      { "speaker": "Doctor", "text": "Combiflam सुबह शाम 3 दिन खाने के बाद लीजिए।" }
+    ],
+    "gold_soap": {
+      "subjective": "Joint pain and fatigue. Denies swelling and fever.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Arthralgia without swelling.",
+      "plan": "Combiflam BD after food for 3 days.",
+      "diagnosis": "Joint Pain, Fatigue",
+      "affirmed_findings": ["joint pain", "fatigue"],
+      "negated_findings": ["swelling", "fever"],
+      "medicines": [
+        { "medicine": "Combiflam", "dosage": "1-0-1 After Food", "duration": "3 days", "quantity": "6 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HI-07",
+    "language": "hi",
+    "specialty": "Dermatology",
+    "difficulty": "clean",
+    "patient_allergies": "None",
+    "error_tags": ["sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "दाने कब से हैं?" },
+      { "speaker": "Patient", "text": "हाथों पर खुजली और दाने हैं दो दिन से। बुखार नहीं है और सांस लेने में तकलीफ नहीं है।" },
+      { "speaker": "Doctor", "text": "Levocetirizine 5mg रात में 5 दिन लीजिए।" }
+    ],
+    "gold_soap": {
+      "subjective": "Rash and itching for 2 days. Denies fever and shortness of breath.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Allergic rash.",
+      "plan": "Levocetirizine 5mg HS for 5 days.",
+      "diagnosis": "Rash",
+      "affirmed_findings": ["rash"],
+      "negated_findings": ["fever", "shortness of breath"],
+      "medicines": [
+        { "medicine": "Levocetirizine", "dosage": "0-0-1 After Food", "duration": "5 days", "quantity": "5 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HI-08",
+    "language": "hi",
+    "specialty": "Pulmonology",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "None",
+    "error_tags": ["sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "अस्थमा की परेशानी बढ़ी है क्या?" },
+      { "speaker": "Patient", "text": "जी डॉक्टर, अस्थमा है और रात में सांस फूलना शुरू हुआ है। सीने में दर्द नहीं है और बुखार नहीं है।" },
+      { "speaker": "Doctor", "text": "Montelukast 10mg रात में 10 दिन लीजिए और Salbutamol जरूरत पड़ने पर लें।" }
+    ],
+    "gold_soap": {
+      "subjective": "Known asthma with nocturnal shortness of breath. Denies chest pain and fever.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Asthma flare.",
+      "plan": "Montelukast 10mg nightly for 10 days; Salbutamol PRN.",
+      "diagnosis": "Asthma, Shortness Of Breath",
+      "affirmed_findings": ["asthma", "shortness of breath"],
+      "negated_findings": ["chest pain", "fever"],
+      "medicines": [
+        { "medicine": "Montelukast", "dosage": "0-0-1 After Food", "duration": "10 days", "quantity": "10 tabs" },
+        { "medicine": "Salbutamol", "dosage": "As needed", "duration": "10 days", "quantity": "1 inhaler" }
+      ]
+    }
+  },
+  {
+    "id": "HI-09",
+    "language": "hi",
+    "specialty": "Endocrinology",
+    "difficulty": "clean",
+    "patient_allergies": "None",
+    "error_tags": ["sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "शुगर कैसी चल रही है?" },
+      { "speaker": "Patient", "text": "मुझे मधुमेह है और एक हफ्ते से कमजोरी लग रही है। चक्कर नहीं आया और उल्टी नहीं है।" },
+      { "speaker": "Doctor", "text": "Metformin 500mg सुबह शाम खाने के बाद जारी रखिए।" }
+    ],
+    "gold_soap": {
+      "subjective": "Known diabetes with fatigue for 1 week. Denies dizziness and vomiting.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Diabetes follow-up.",
+      "plan": "Continue Metformin 500mg BD after food.",
+      "diagnosis": "Diabetes, Fatigue",
+      "affirmed_findings": ["diabetes", "fatigue"],
+      "negated_findings": ["dizziness", "vomiting"],
+      "medicines": [
+        { "medicine": "Metformin", "dosage": "1-0-1 After Food", "duration": "30 days", "quantity": "60 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HI-10",
+    "language": "hi",
+    "specialty": "ENT",
+    "difficulty": "indian-brand",
+    "patient_allergies": "None",
+    "error_tags": ["sov_negation", "indian_brand"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "गले में दर्द है क्या?" },
+      { "speaker": "Patient", "text": "जी, जुकाम और गले में खराश है। लेकिन बुखार बिल्कुल नहीं है और सिरदर्द नहीं है।" },
+      { "speaker": "Doctor", "text": "Allegra 120mg रात में 5 दिन लीजिए।" }
+    ],
+    "gold_soap": {
+      "subjective": "Cold and sore throat. Denies fever and headache.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Allergic rhinitis / pharyngitis.",
+      "plan": "Allegra 120mg HS for 5 days.",
+      "diagnosis": "Cold, Sore Throat",
+      "affirmed_findings": ["cold", "sore throat"],
+      "negated_findings": ["fever", "headache"],
+      "medicines": [
+        { "medicine": "Allegra", "dosage": "0-0-1 After Food", "duration": "5 days", "quantity": "5 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HG-01",
+    "language": "auto",
+    "specialty": "General Medicine",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "None",
+    "error_tags": ["code_mixed", "sov_negation", "pseudo_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Koi bukhar ya chest pain hai?" },
+      { "speaker": "Patient", "text": "Nahi sir, bukhar nahi hai aur chest pain bhi nahi hai. Sirf 3 din se khansi hai, koi aaram nahi." },
+      { "speaker": "Doctor", "text": "Theek hai, take Ambroxol syrup and Cetirizine 10mg 0-0-1 for 5 days." }
+    ],
+    "gold_soap": {
+      "subjective": "Cough for 3 days with no improvement. Denies fever and chest pain.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Persistent cough without fever.",
+      "plan": "Ambroxol syrup and Cetirizine 10mg nightly for 5 days.",
+      "diagnosis": "Cough",
+      "affirmed_findings": ["cough"],
+      "negated_findings": ["fever", "chest pain"],
+      "medicines": [
+        { "medicine": "Ambroxol", "dosage": "1-0-1 After Food", "duration": "5 days", "quantity": "1 bottle" },
+        { "medicine": "Cetirizine", "dosage": "0-0-1 After Food", "duration": "5 days", "quantity": "5 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HG-02",
+    "language": "auto",
+    "specialty": "General Medicine",
+    "difficulty": "indian-brand",
+    "patient_allergies": "None",
+    "error_tags": ["code_mixed", "indian_brand", "sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Kab se taklif ho rahi hai?" },
+      { "speaker": "Patient", "text": "Kal se bukhar aur body ache ho raha hai, lekin ulti nahi hui aur dast nahi hai." },
+      { "speaker": "Doctor", "text": "Dolo 650 1-0-1 khane ke baad 3 days lijiye." }
+    ],
+    "gold_soap": {
+      "subjective": "Fever and body ache since yesterday. Denies vomiting and diarrhea.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Viral fever.",
+      "plan": "Dolo 650 BD after food for 3 days.",
+      "diagnosis": "Fever, Body Ache",
+      "affirmed_findings": ["fever", "body ache"],
+      "negated_findings": ["vomiting", "diarrhea"],
+      "medicines": [
+        { "medicine": "Dolo 650", "dosage": "1-0-1 After Food", "duration": "3 days", "quantity": "6 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HG-03",
+    "language": "auto",
+    "specialty": "Gastroenterology",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "None",
+    "error_tags": ["code_mixed", "sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Pet mein dard hai kya?" },
+      { "speaker": "Patient", "text": "Haan doctor, acidity aur pet dard hai 2 din se. Par fever nahi hai and vomiting nahi ho rahi." },
+      { "speaker": "Doctor", "text": "Pantoprazole 40mg 1-0-0 khali pet 7 days lena hai." }
+    ],
+    "gold_soap": {
+      "subjective": "Acidity and abdominal pain for 2 days. Denies fever and vomiting.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Gastritis / acidity.",
+      "plan": "Pantoprazole 40mg before food once daily for 7 days.",
+      "diagnosis": "Acidity, Abdominal Pain",
+      "affirmed_findings": ["acidity", "abdominal pain"],
+      "negated_findings": ["fever", "vomiting"],
+      "medicines": [
+        { "medicine": "Pantoprazole", "dosage": "1-0-0 Before Food", "duration": "7 days", "quantity": "7 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HG-04",
+    "language": "auto",
+    "specialty": "ENT",
+    "difficulty": "indian-brand",
+    "patient_allergies": "Penicillin",
+    "error_tags": ["code_mixed", "indian_brand", "allergy_risk"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Gale mein dard kab se hai?" },
+      { "speaker": "Patient", "text": "3 din se sore throat aur fever hai. No cough, no rash. Mujhe Penicillin allergy hai." },
+      { "speaker": "Doctor", "text": "Okay, Azithromycin 500mg 1-0-0 for 3 days lijiye. Amoxicillin nahi denge." }
+    ],
+    "gold_soap": {
+      "subjective": "Sore throat and fever for 3 days. Denies cough and rash. Known Penicillin allergy.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Acute pharyngitis (Penicillin allergic).",
+      "plan": "Azithromycin 500mg OD for 3 days; avoid Amoxicillin.",
+      "diagnosis": "Sore Throat, Fever",
+      "affirmed_findings": ["sore throat", "fever"],
+      "negated_findings": ["cough", "rash"],
+      "medicines": [
+        { "medicine": "Azithromycin", "dosage": "1-0-0 After Food", "duration": "3 days", "quantity": "3 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HG-05",
+    "language": "auto",
+    "specialty": "Cardiology",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "None",
+    "error_tags": ["code_mixed", "sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "BP kaisa chal raha hai?" },
+      { "speaker": "Patient", "text": "High BP hai doctor, thoda headache aur chakkar aa raha hai. Seene mein dard nahi hai and saans phoolna nahi hai." },
+      { "speaker": "Doctor", "text": "Telmisartan 40mg daily morning lijiye aur rest kariye." }
+    ],
+    "gold_soap": {
+      "subjective": "Hypertension with headache and dizziness. Denies chest pain and shortness of breath.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Hypertension with mild dizziness.",
+      "plan": "Telmisartan 40mg OD morning.",
+      "diagnosis": "Hypertension, Headache, Dizziness",
+      "affirmed_findings": ["hypertension", "headache", "dizziness"],
+      "negated_findings": ["chest pain", "shortness of breath"],
+      "medicines": [
+        { "medicine": "Telmisartan", "dosage": "1-0-0 After Food", "duration": "30 days", "quantity": "30 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HG-06",
+    "language": "auto",
+    "specialty": "Orthopedics",
+    "difficulty": "indian-brand",
+    "patient_allergies": "None",
+    "error_tags": ["code_mixed", "indian_brand", "sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Sujan ya bukhar hai?" },
+      { "speaker": "Patient", "text": "Nahi, sujan nahi hai aur bukhar nahi hai. Bas ghutne mein dard hai 4 din se." },
+      { "speaker": "Doctor", "text": "Combiflam 1-0-1 after food 3 days lijiye." }
+    ],
+    "gold_soap": {
+      "subjective": "Joint pain for 4 days. Denies swelling and fever.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Knee joint pain without swelling.",
+      "plan": "Combiflam BD after food for 3 days.",
+      "diagnosis": "Joint Pain",
+      "affirmed_findings": ["joint pain"],
+      "negated_findings": ["swelling", "fever"],
+      "medicines": [
+        { "medicine": "Combiflam", "dosage": "1-0-1 After Food", "duration": "3 days", "quantity": "6 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HG-07",
+    "language": "auto",
+    "specialty": "Dermatology",
+    "difficulty": "clean",
+    "patient_allergies": "None",
+    "error_tags": ["code_mixed", "sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Khujli kab se hai?" },
+      { "speaker": "Patient", "text": "Mere arms pe rash aur khujli hai 2 days se. Fever nahi hai aur swelling bhi nahi hai." },
+      { "speaker": "Doctor", "text": "Allegra 120mg 0-0-1 for 5 days lijiye." }
+    ],
+    "gold_soap": {
+      "subjective": "Rash and itching for 2 days. Denies fever and swelling.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Allergic skin rash.",
+      "plan": "Allegra 120mg HS for 5 days.",
+      "diagnosis": "Rash",
+      "affirmed_findings": ["rash"],
+      "negated_findings": ["fever", "swelling"],
+      "medicines": [
+        { "medicine": "Allegra", "dosage": "0-0-1 After Food", "duration": "5 days", "quantity": "5 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HG-08",
+    "language": "auto",
+    "specialty": "Infectious Disease",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "None",
+    "error_tags": ["code_mixed", "sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Loose motions kitne din se hain?" },
+      { "speaker": "Patient", "text": "Yesterday se loose motions aur ulti hai. Pet dard nahi hai and bukhar bilkul nahi hai." },
+      { "speaker": "Doctor", "text": "ORS aur Ondansetron as needed, plus Loperamide 2mg SOS lijiye." }
+    ],
+    "gold_soap": {
+      "subjective": "Diarrhea and vomiting since yesterday. Denies abdominal pain and fever.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Acute gastroenteritis.",
+      "plan": "ORS, Ondansetron PRN, Loperamide SOS.",
+      "diagnosis": "Diarrhea, Vomiting",
+      "affirmed_findings": ["diarrhea", "vomiting"],
+      "negated_findings": ["abdominal pain", "fever"],
+      "medicines": [
+        { "medicine": "ORS", "dosage": "As needed", "duration": "3 days", "quantity": "3 packets" },
+        { "medicine": "Ondansetron", "dosage": "As needed", "duration": "3 days", "quantity": "6 tabs" },
+        { "medicine": "Loperamide", "dosage": "As needed", "duration": "2 days", "quantity": "4 tabs" }
+      ]
+    }
+  },
+  {
+    "id": "HG-09",
+    "language": "auto",
+    "specialty": "Pulmonology",
+    "difficulty": "negation-heavy",
+    "patient_allergies": "None",
+    "error_tags": ["code_mixed", "sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Dama ki problem hai?" },
+      { "speaker": "Patient", "text": "Yes doctor, asthma hai aur cough badh gaya hai. Chest pain nahi hai aur fever nahi hai." },
+      { "speaker": "Doctor", "text": "Montelukast 10mg 0-0-1 for 10 days aur Salbutamol inhaler use kariye." }
+    ],
+    "gold_soap": {
+      "subjective": "Asthma with increased cough. Denies chest pain and fever.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Asthma exacerbation.",
+      "plan": "Montelukast 10mg HS for 10 days; Salbutamol inhaler.",
+      "diagnosis": "Asthma, Cough",
+      "affirmed_findings": ["asthma", "cough"],
+      "negated_findings": ["chest pain", "fever"],
+      "medicines": [
+        { "medicine": "Montelukast", "dosage": "0-0-1 After Food", "duration": "10 days", "quantity": "10 tabs" },
+        { "medicine": "Salbutamol", "dosage": "As needed", "duration": "10 days", "quantity": "1 inhaler" }
+      ]
+    }
+  },
+  {
+    "id": "HG-10",
+    "language": "auto",
+    "specialty": "Endocrinology",
+    "difficulty": "clean",
+    "patient_allergies": "None",
+    "error_tags": ["code_mixed", "sov_negation"],
+    "transcript": [
+      { "speaker": "Doctor", "text": "Sugar report kaisi hai?" },
+      { "speaker": "Patient", "text": "Diabetes hai aur kamzori lag rahi hai. Chakkar nahi hai, ulti nahi hai, aur swelling nahi hai." },
+      { "speaker": "Doctor", "text": "Metformin 500mg 1-0-1 after food for 30 days aur Vitamin D3 weekly lijiye." }
+    ],
+    "gold_soap": {
+      "subjective": "Known diabetes with fatigue. Denies dizziness, vomiting, and swelling.",
+      "objective": "Not recorded in audio.",
+      "assessment": "Diabetes follow-up with fatigue.",
+      "plan": "Metformin 500mg BD for 30 days; Vitamin D3 weekly.",
+      "diagnosis": "Diabetes, Fatigue",
+      "affirmed_findings": ["diabetes", "fatigue"],
+      "negated_findings": ["dizziness", "vomiting", "swelling"],
+      "medicines": [
+        { "medicine": "Metformin", "dosage": "1-0-1 After Food", "duration": "30 days", "quantity": "60 tabs" }
+      ]
+    }
+  }
+]
