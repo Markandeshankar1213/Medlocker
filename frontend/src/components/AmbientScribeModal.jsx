@@ -75,16 +75,12 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
     try {
       const data = await getScribeHealth();
       setHealth(data);
-      const rec = language === 'hi' ? data.recommended_llm_hi : data.recommended_llm_en;
-      if (rec && !llmModel) {
-        setLlmModel(rec);
-      }
     } catch {
       setHealth(null);
     } finally {
       setCheckingHealth(false);
     }
-  }, [language, llmModel]);
+  }, []);
 
   const loadBenchmarks = useCallback(async () => {
     try {
@@ -497,7 +493,7 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
             <div className="p-6 sm:p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-4">
               {processing ? (
                 <div className="py-6 space-y-3">
-                  <div className="w-12 h-12 rounded-full border-3 border-slate-200 border-t-[#0f62fe] animate-spin mx-auto" />
+                  <div className="w-12 h-12 rounded-full border-4 border-slate-200 border-t-[#0f62fe] animate-spin mx-auto" />
                   <p className="font-semibold text-slate-900">
                     Processing on-device ({modelSize})...
                   </p>

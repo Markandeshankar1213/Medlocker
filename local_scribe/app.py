@@ -11,6 +11,7 @@ Zero Cloud Exposure Guarantee:
 
 from __future__ import annotations
 
+import inspect
 import json
 import os
 import re
@@ -42,13 +43,42 @@ ALLOWED_ORIGINS = [
 ]
 
 app = FastAPI(title="MedLocker Local Ambient Scribe", version="1.0.0")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["*"],
-)
+_cors_kwargs: Dict[str, Any] = {
+    "allow_origins": ALLOWED_ORIGINS,
+    "allow_credentials": False,
+    "allow_methods": ["GET", "POST", "OPTIONS"],
+    "allow_headers": ["*"],
+}
+if "allow_private_network" in inspect.signature(CORSMiddleware.__init__).parameters:
+    _cors_kwargs["allow_private_network"] = True
+app.add_middleware(CORSMiddleware, **_cors_kwargs)
+
+
+def _patch_pyav_compat() -> None:
+    """Guard against newer PyAV versions that removed metadata_errors from av.open()."""
+    try:
+        import av
+
+        orig_open = av.open
+        if getattr(orig_open, "_medlocker_patched", False):
+            return
+
+        def _compat_open(*args, **kwargs):
+            try:
+                return orig_open(*args, **kwargs)
+            except TypeError as exc:
+                if "metadata_errors" in str(exc) and "metadata_errors" in kwargs:
+                    kwargs.pop("metadata_errors", None)
+                    return orig_open(*args, **kwargs)
+                raise
+
+        _compat_open._medlocker_patched = True  # type: ignore[attr-defined]
+        av.open = _compat_open
+    except Exception:
+        pass
+
+
+_patch_pyav_compat()
 
 # Cache Whisper models in memory across consultations
 _whisper_cache: Dict[str, Any] = {}
@@ -91,8 +121,10 @@ def _load_whisper(model_size: str):
     from faster_whisper import WhisperModel
 
     gpu = get_gpu_info()
-    # Try CUDA float16 first on NVIDIA GPUs, fallback cleanly to CPU int8
-    if gpu.get("cuda_available"):
+    # Try CUDA only when enough free VRAM exists (Ollama may already occupy most of a 4GB GPU)
+    min_vram_mb = {"tiny": 350, "base": 550, "small": 1100, "medium": 2500}.get(size, 1100)
+    free_vram = int(gpu.get("vram_free_mb") or 0)
+    if gpu.get("cuda_available") and free_vram >= min_vram_mb:
         for compute_type in ("int8_float16", "float16", "int8"):
             try:
                 model = WhisperModel(size, device="cuda", compute_type=compute_type)
