@@ -1,7 +1,6 @@
 /**
  * 100% Client-Side Bilingual (English + Hindi + Hinglish) Clinical NLP & Evaluation.
  * Runs completely inside the browser — zero network requests, zero cloud exposure.
- * Mirrors local_scribe/nlp_medical.py, diarize.py, and benchmark_eval.py.
  */
 
 const MEDICAL_TERMS = [

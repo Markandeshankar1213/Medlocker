@@ -5,28 +5,17 @@ import {
   Square,
   Upload,
   ShieldCheck,
-  RefreshCw,
   FileText,
   Sparkles,
   AlertTriangle,
   Star,
-  Cpu,
   BarChart3,
   CheckCircle2,
   UserRound,
   Stethoscope,
-  Cloud,
-  Globe
+  Cloud
 } from 'lucide-react';
-import {
-  getScribeHealth,
-  runScribePipeline,
-  regenerateSoapNote,
-  runCloudBaselineSummarize,
-  logScribeBenchmark,
-  getScribeBenchmarkSummary,
-  getScribeBenchmarkLogs
-} from '../api/scribe';
+import { runCloudBaselineSummarize } from '../api/scribe';
 import { transcribeInBrowser } from '../utils/browserWhisper';
 import {
   attributeSpeakersLocal,
@@ -87,17 +76,11 @@ const buildSummaryFromLogs = (logs) => {
 
 const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
   const [activeTab, setActiveTab] = useState('record'); // record | review | benchmarks
-  // Default 'browser' works online on Vercel & mobile with ZERO setup and ZERO cloud exposure
-  const [engineMode, setEngineMode] = useState('browser'); // browser | local_gpu
-  const [health, setHealth] = useState(null);
-  const [checkingHealth, setCheckingHealth] = useState(false);
 
   // Privacy & config
   const [consentGiven, setConsentGiven] = useState(false);
   const [language, setLanguage] = useState('auto'); // auto | en | hi
   const [browserModelSize, setBrowserModelSize] = useState('tiny'); // tiny | base
-  const [modelSize, setModelSize] = useState('small'); // local GPU whisper
-  const [llmModel, setLlmModel] = useState('');
 
   // Recording / processing
   const [recording, setRecording] = useState(false);
@@ -124,7 +107,7 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
   const [cloudResult, setCloudResult] = useState(null);
   const [comparison, setComparison] = useState(null);
 
-  // Research benchmark history
+  // Research benchmark history (browser localStorage)
   const [benchSummary, setBenchSummary] = useState(null);
   const [benchLogs, setBenchLogs] = useState([]);
 
@@ -133,47 +116,11 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
   const timerRef = useRef(null);
   const fileInputRef = useRef(null);
 
-  const checkEngine = useCallback(async () => {
-    setCheckingHealth(true);
-    try {
-      const data = await getScribeHealth();
-      setHealth(data);
-    } catch {
-      setHealth(null);
-    } finally {
-      setCheckingHealth(false);
-    }
-  }, []);
-
-  const loadBenchmarks = useCallback(async () => {
+  const loadBenchmarks = useCallback(() => {
     const localLogs = readLocalBenchmarks();
-    if (health?.status === 'ok') {
-      try {
-        const [sum, logs] = await Promise.all([
-          getScribeBenchmarkSummary(),
-          getScribeBenchmarkLogs(20)
-        ]);
-        if (logs?.items?.length) {
-          const merged = [...localLogs, ...logs.items].slice(0, 40);
-          setBenchLogs(merged);
-          setBenchSummary({
-            ...buildSummaryFromLogs(merged),
-            total_runs: Math.max(merged.length, sum?.total_runs || 0)
-          });
-          return;
-        }
-      } catch {
-        // Fall through to localStorage logs
-      }
-    }
     setBenchLogs(localLogs);
     setBenchSummary(buildSummaryFromLogs(localLogs));
-  }, [health]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    checkEngine();
-  }, [isOpen, checkEngine]);
+  }, []);
 
   useEffect(() => {
     if (isOpen && activeTab === 'benchmarks') {
@@ -192,10 +139,7 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
 
   if (!isOpen) return null;
 
-  const isLocalGpuOnline = Boolean(health?.status === 'ok');
-  const activeMode = engineMode === 'local_gpu' && isLocalGpuOnline ? 'local_gpu' : 'browser';
-
-  const processAudioBlob = async (blob, filename) => {
+  const processAudioBlob = async (blob) => {
     setProcessing(true);
     setProgressInfo(null);
     setError('');
@@ -205,27 +149,6 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
     setComparison(null);
 
     try {
-      if (activeMode === 'local_gpu') {
-        const result = await runScribePipeline({
-          audioBlob: blob,
-          filename,
-          language,
-          modelSize,
-          llmModel,
-          patientAllergies: patient?.allergies || ''
-        });
-        setSegments(result.segments || []);
-        setAffirmedTerms(result.affirmed_terms || []);
-        setNegatedTerms(result.negated_terms || []);
-        setSoapNote(result.soap_note || null);
-        setTelemetry(result.telemetry || null);
-        setOriginalDraftText(JSON.stringify(result.soap_note || {}));
-        if (result.warning) setWarning(result.warning);
-        setActiveTab('review');
-        return;
-      }
-
-      // 100% In-Browser On-Device Mode (Zero Cloud, Works Online on Vercel & Mobile!)
       const stt = await transcribeInBrowser({
         audioBlob: blob,
         language,
@@ -236,7 +159,7 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
       const attributed = attributeSpeakersLocal(stt.segments || []);
       const tSoapStart = performance.now();
       const soapPack = buildOfflineSoapLocal(attributed, patient?.allergies || '');
-      const llmLatency = Number(((performance.now() - tSoapStart) / 1000).toFixed(3));
+      const soapLatency = Number(((performance.now() - tSoapStart) / 1000).toFixed(3));
 
       setSegments(attributed);
       setAffirmedTerms(soapPack.affirmed_terms || []);
@@ -244,8 +167,8 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
       setSoapNote(soapPack.soap_note);
       setTelemetry({
         ...stt.telemetry,
-        llm_latency_s: llmLatency,
-        total_latency_s: Number((stt.telemetry.stt_latency_s + llmLatency).toFixed(2)),
+        llm_latency_s: soapLatency,
+        total_latency_s: Number((stt.telemetry.stt_latency_s + soapLatency).toFixed(2)),
         generation_engine: 'browser-on-device'
       });
       setOriginalDraftText(JSON.stringify(soapPack.soap_note || {}));
@@ -255,11 +178,7 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
       }
       setActiveTab('review');
     } catch (err) {
-      setError(
-        err?.response?.data?.detail ||
-          err?.message ||
-          'On-device audio processing failed. Try a shorter clip or switch mode.'
-      );
+      setError(err?.message || 'On-device audio processing failed. Please try a shorter clip.');
     } finally {
       setProcessing(false);
       setProgressInfo(null);
@@ -292,7 +211,7 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
         setRecording(false);
         const blob = new Blob(chunksRef.current, { type: mimeType || 'audio/webm' });
         if (blob.size > 0) {
-          processAudioBlob(blob, mimeType?.includes('mp4') ? 'consultation.mp4' : 'consultation.webm');
+          processAudioBlob(blob);
         }
       };
 
@@ -322,7 +241,7 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
       setError('Please confirm patient consent before uploading consultation audio.');
       return;
     }
-    processAudioBlob(file, file.name);
+    processAudioBlob(file);
   };
 
   const toggleSpeaker = (idx) => {
@@ -337,43 +256,21 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
     setSegments((prev) => prev.map((seg, i) => (i === idx ? { ...seg, text } : seg)));
   };
 
-  const handleRegenerateSoap = async () => {
+  const handleRegenerateSoap = () => {
     if (!segments.length) return;
     setRegenerating(true);
     setError('');
     setWarning('');
     try {
-      if (activeMode === 'local_gpu') {
-        const res = await regenerateSoapNote({
-          segments,
-          language,
-          llmModel,
-          patientAllergies: patient?.allergies || ''
-        });
-        setSoapNote(res.soap_note);
-        setAffirmedTerms(res.affirmed_terms || []);
-        setNegatedTerms(res.negated_terms || []);
-        if (res.warning) setWarning(res.warning);
-        if (cloudResult?.soap_note) {
-          setComparison(compareSoapNotesLocal(cloudResult.soap_note, res.soap_note));
-        }
-        setTelemetry((prev) => ({
-          ...(prev || {}),
-          llm_latency_s: res.llm_latency_s,
-          peak_ram_mb: Math.max(prev?.peak_ram_mb || 0, res.peak_ram_mb || 0),
-          generation_engine: res.soap_note?.generation_engine
-        }));
-      } else {
-        const pack = buildOfflineSoapLocal(segments, patient?.allergies || '');
-        setSoapNote(pack.soap_note);
-        setAffirmedTerms(pack.affirmed_terms || []);
-        setNegatedTerms(pack.negated_terms || []);
-        if (cloudResult?.soap_note) {
-          setComparison(compareSoapNotesLocal(cloudResult.soap_note, pack.soap_note));
-        }
+      const pack = buildOfflineSoapLocal(segments, patient?.allergies || '');
+      setSoapNote(pack.soap_note);
+      setAffirmedTerms(pack.affirmed_terms || []);
+      setNegatedTerms(pack.negated_terms || []);
+      if (cloudResult?.soap_note) {
+        setComparison(compareSoapNotesLocal(cloudResult.soap_note, pack.soap_note));
       }
-    } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to regenerate SOAP note.');
+    } catch {
+      setError('Failed to regenerate SOAP note.');
     } finally {
       setRegenerating(false);
     }
@@ -408,13 +305,13 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
     }
   };
 
-  const handleSaveBenchmark = async () => {
+  const handleSaveBenchmark = () => {
     if (!telemetry) return;
     const editedText = JSON.stringify(soapNote || {});
     const roughDiff = Math.abs(editedText.length - originalDraftText.length);
     const entry = {
       timestamp: new Date().toISOString(),
-      model_size: telemetry.model_size || (activeMode === 'browser' ? `browser-${browserModelSize}` : modelSize),
+      model_size: telemetry.model_size || `browser-${browserModelSize}`,
       llm_model: telemetry.generation_engine || 'browser-on-device',
       language,
       device: telemetry.device || 'browser',
@@ -427,19 +324,10 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
       clinician_rating: rating || null,
       edit_distance_chars: roughDiff,
       term_f1: comparison?.term_f1 ?? null,
-      negation_preservation: comparison?.negation_preservation ?? null,
-      notes: comparison ? 'Compared with Cloud baseline' : ''
+      negation_preservation: comparison?.negation_preservation ?? null
     };
 
-    // Always persist in localStorage so Research Metrics works online without Python
     saveLocalBenchmark(entry);
-    if (isLocalGpuOnline) {
-      try {
-        await logScribeBenchmark(entry);
-      } catch {
-        // Ignore if local GPU logger went offline
-      }
-    }
     setBenchmarkSaved(true);
   };
 
@@ -458,11 +346,6 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
     });
     onClose?.();
   };
-
-  const availableOllamaModels = health?.ollama?.models || [];
-  const gpuLabel = health?.system?.gpu?.cuda_available
-    ? `${health.system.gpu.gpu_name} (${Math.round(health.system.gpu.vram_total_mb / 1024)}GB VRAM)`
-    : `CPU (${health?.system?.cpu_count || '?'} threads)`;
 
   return (
     <div className="modal-overlay-glass z-[70]" onClick={onClose}>
@@ -483,12 +366,12 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
                 </h2>
                 <span className="badge-glass-success text-[11px]">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  On-Device Default • Zero Cloud
+                  On-Device • Zero Cloud
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5 truncate">
                 {patient?.full_name ? `Consultation with ${patient.full_name} • ` : ''}
-                Works directly in your browser (laptop &amp; mobile) — optional Cloud comparison
+                Runs directly in your browser (laptop &amp; mobile) — optional Cloud comparison
               </p>
             </div>
           </div>
@@ -501,58 +384,6 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
           >
             <X className="w-5 h-5" />
           </button>
-        </div>
-
-        {/* Engine Mode Switcher */}
-        <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setEngineMode('browser')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold border transition-colors ${
-                activeMode === 'browser'
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <Globe className="w-3.5 h-3.5" />
-              Browser On-Device (Online Ready)
-            </button>
-
-            <button
-              type="button"
-              onClick={() => isLocalGpuOnline && setEngineMode('local_gpu')}
-              disabled={!isLocalGpuOnline}
-              title={
-                isLocalGpuOnline
-                  ? `Connected: ${gpuLabel}`
-                  : 'Optional: run local_scribe/start_scribe.ps1 on laptop for GPU + Ollama mode'
-              }
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                activeMode === 'local_gpu'
-                  ? 'bg-blue-50 border-blue-300 text-blue-800'
-                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <Cpu className="w-3.5 h-3.5" />
-              {isLocalGpuOnline ? 'Local GPU Engine (ON)' : 'Local GPU (Optional)'}
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {activeMode === 'local_gpu' && (
-              <span className="text-[11px] text-slate-500 hidden md:inline">{gpuLabel}</span>
-            )}
-            <button
-              type="button"
-              onClick={checkEngine}
-              disabled={checkingHealth}
-              className="btn-glass py-1 px-2.5 text-xs"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${checkingHealth ? 'animate-spin' : ''}`} />
-              Check GPU
-            </button>
-          </div>
         </div>
 
         {/* Tabs */}
@@ -599,7 +430,6 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
         {/* TAB 1: RECORD / UPLOAD */}
         {activeTab === 'record' && (
           <div className="mt-5 space-y-5">
-            {/* Language & Model Controls */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -616,69 +446,29 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
                 </select>
               </div>
 
-              {activeMode === 'browser' ? (
-                <>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Browser Speech Model (Cached)
-                    </label>
-                    <select
-                      className="select-glass py-2.5 text-sm"
-                      value={browserModelSize}
-                      onChange={(e) => setBrowserModelSize(e.target.value)}
-                    >
-                      <option value="tiny">Tiny (~40 MB • Fastest)</option>
-                      <option value="base">Base (~75 MB • Better HI+EN)</option>
-                    </select>
-                  </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Speech Model (Cached Offline)
+                </label>
+                <select
+                  className="select-glass py-2.5 text-sm"
+                  value={browserModelSize}
+                  onChange={(e) => setBrowserModelSize(e.target.value)}
+                >
+                  <option value="tiny">Tiny (~40 MB • Fastest)</option>
+                  <option value="base">Base (~75 MB • Better HI+EN)</option>
+                </select>
+              </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      SOAP Summarizer
-                    </label>
-                    <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800 flex items-center gap-1.5">
-                      <ShieldCheck className="w-4 h-4 flex-shrink-0" />
-                      Local On-Device + Optional Cloud Compare
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Local GPU Speech Model
-                    </label>
-                    <select
-                      className="select-glass py-2.5 text-sm"
-                      value={modelSize}
-                      onChange={(e) => setModelSize(e.target.value)}
-                    >
-                      <option value="tiny">Tiny (fastest, lowest RAM)</option>
-                      <option value="base">Base (balanced fast)</option>
-                      <option value="small">Small (recommended HI + EN)</option>
-                      <option value="medium">Medium (highest accuracy)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Local Summary Model
-                    </label>
-                    <select
-                      className="select-glass py-2.5 text-sm"
-                      value={llmModel}
-                      onChange={(e) => setLlmModel(e.target.value)}
-                    >
-                      <option value="">Auto (Best local model)</option>
-                      {availableOllamaModels.map((m) => (
-                        <option key={m} value={m}>
-                          {m}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </>
-              )}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Privacy Mode
+                </label>
+                <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800 flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 flex-shrink-0" />
+                  On-Device + Optional Cloud Compare
+                </div>
+              </div>
             </div>
 
             {/* Patient Consent Checkbox */}
@@ -715,9 +505,7 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
                     </div>
                   )}
                   <p className="text-xs text-slate-500">
-                    {activeMode === 'browser'
-                      ? 'First load caches the model in your browser for future offline use.'
-                      : 'Running on local laptop GPU — zero cloud exposure.'}
+                    First load caches the model in your browser for future offline use.
                   </p>
                 </div>
               ) : (
@@ -793,7 +581,6 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
               </div>
             ) : (
               <>
-                {/* Telemetry Strip */}
                 {telemetry && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
                     <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
@@ -816,14 +603,11 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
                       <p className="text-xs font-bold text-emerald-700 truncate">
                         {telemetry.device || 'browser'}
                       </p>
-                      <p className="text-[11px] text-slate-500">
-                        {telemetry.generation_engine || 'on-device'}
-                      </p>
+                      <p className="text-[11px] text-slate-500">on-device</p>
                     </div>
                   </div>
                 )}
 
-                {/* Negation & Affirmed Term Badges */}
                 {(negatedTerms.length > 0 || affirmedTerms.length > 0) && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
@@ -869,7 +653,6 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
                   </div>
                 )}
 
-                {/* Split View: Transcript + On-Device SOAP */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -956,14 +739,14 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
                   )}
                 </div>
 
-                {/* Optional Hybrid Cloud Baseline Comparison (Project 12 Research Feature) */}
+                {/* Optional Hybrid Cloud Baseline Comparison */}
                 <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Cloud className="w-4 h-4 text-amber-700 flex-shrink-0" />
                       <div>
                         <p className="text-xs font-bold text-slate-900">
-                          Optional: Compare with Cloud Mode (Hybrid Research Baseline)
+                          Optional: Compare with Cloud Mode
                         </p>
                         <p className="text-[11px] text-slate-600">
                           Sends transcript text only (never audio) to compare accuracy &amp; negation against on-device.
@@ -1054,7 +837,6 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
                   )}
                 </div>
 
-                {/* Extracted Rx Summary */}
                 {soapNote && (
                   <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1085,7 +867,6 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
                   </div>
                 )}
 
-                {/* Clinician Rating + Actions */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-medium text-slate-600">Rate draft:</span>

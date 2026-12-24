@@ -11,5 +11,4 @@ artifacts/
 cache/
 .DS_Store
 tempCodeRunnerFile.py
-local_scribe/benchmarks.jsonl
-local_scribe/venv/
+backend/global_summary.txt
