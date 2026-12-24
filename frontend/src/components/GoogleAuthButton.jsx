@@ -38,7 +38,7 @@ const LABEL_MAP = {
  * - New user -> redirects to /register with a signed ticket so they pick a role
  *   (and upload license/certificate if Doctor or Pharmacy) before account creation.
  */
-const GoogleAuthButton = ({ onError, onNewUser, label = 'continue_with' }) => {
+const GoogleAuthButtonInner = ({ onError, onNewUser, label = 'continue_with' }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
@@ -91,8 +91,6 @@ const GoogleAuthButton = ({ onError, onNewUser, label = 'continue_with' }) => {
     onError: () => onError?.('Google sign-in was cancelled or failed.')
   });
 
-  if (!GOOGLE_CLIENT_ID) return null;
-
   const buttonText = LABEL_MAP[label] || 'Continue with Google';
 
   return (
@@ -120,6 +118,12 @@ const GoogleAuthButton = ({ onError, onNewUser, label = 'continue_with' }) => {
       </button>
     </div>
   );
+};
+
+const GoogleAuthButton = (props) => {
+  // Guard before calling useGoogleLogin so local dev without VITE_GOOGLE_CLIENT_ID never crashes.
+  if (!GOOGLE_CLIENT_ID) return null;
+  return <GoogleAuthButtonInner {...props} />;
 };
 
 export default GoogleAuthButton;
