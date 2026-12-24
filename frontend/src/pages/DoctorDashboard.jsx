@@ -6,6 +6,7 @@ import QRScannerModal from '../components/QRScannerModal';
 import ChainVerifyModal from '../components/ChainVerifyModal';
 import HealthCardModal from '../components/HealthCardModal';
 import WalkInPatientModal from '../components/WalkInPatientModal';
+import AmbientScribeModal from '../components/AmbientScribeModal';
 import DosageVisual from '../components/DosageVisual';
 import useRealtimeUpdates from '../hooks/useRealtimeUpdates';
 import { getPatientDetails, getPatientQR, getPatientSummary, lookupQR } from '../api/patient';
@@ -33,7 +34,8 @@ import {
   Heart,
   Zap,
   CreditCard,
-  UserPlus
+  UserPlus,
+  Mic
 } from 'lucide-react';
 
 const DoctorDashboard = () => {
@@ -47,6 +49,7 @@ const DoctorDashboard = () => {
   const [scannerOpen, setScannerOpen] = useState(false);
   const [verifyOpen, setVerifyOpen] = useState(false);
   const [walkInOpen, setWalkInOpen] = useState(false);
+  const [scribeOpen, setScribeOpen] = useState(false);
   const [healthCardOpen, setHealthCardOpen] = useState(false);
   const [patientQRCode, setPatientQRCode] = useState('');
   const [qrLoading, setQrLoading] = useState(false);
@@ -175,6 +178,23 @@ const DoctorDashboard = () => {
     setMedicines(updated);
   };
 
+  const handleApplyScribeNote = ({ diagnosis: nextDiagnosis, medicines: nextMeds, negatedFindings }) => {
+    if (nextDiagnosis) {
+      setDiagnosis(nextDiagnosis);
+    }
+    if (Array.isArray(nextMeds) && nextMeds.length > 0) {
+      setMedicines(nextMeds);
+    }
+    const negNote =
+      negatedFindings?.length > 0
+        ? ` • ${negatedFindings.length} ruled-out symptom(s) kept out`
+        : '';
+    setToast({
+      message: `On-device note applied to prescription${negNote}. Please review before saving.`,
+      type: 'success'
+    });
+  };
+
   const handleSavePrescription = async () => {
     if (!currentPatientId) {
       setToast({ message: 'No patient selected. Please search first.', type: 'error' });
@@ -285,6 +305,12 @@ const DoctorDashboard = () => {
         onClose={() => setWalkInOpen(false)}
         onCreated={handleWalkInCreated}
       />
+      <AmbientScribeModal
+        isOpen={scribeOpen}
+        onClose={() => setScribeOpen(false)}
+        patient={patientData}
+        onApplyNote={handleApplyScribeNote}
+      />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Header */}
@@ -341,6 +367,14 @@ const DoctorDashboard = () => {
                 />
               </div>
               <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => setScribeOpen(true)}
+                  className="btn-glass px-4 py-4 text-sm sm:text-base whitespace-nowrap flex-1 md:flex-initial border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-800"
+                >
+                  <Mic className="w-5 h-5 text-teal-700" />
+                  Ambient Scribe
+                </button>
                 <button
                   type="button"
                   onClick={() => setWalkInOpen(true)}
@@ -519,14 +553,24 @@ const DoctorDashboard = () => {
             {/* Right Column - Prescription Form */}
             <div className="space-y-6">
                   <div className="glass-gradient-border p-5 sm:p-6 lg:sticky lg:top-24">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="icon-container-green">
-                    <FileText className="w-5 h-5 text-emerald-600" />
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                  <div className="flex items-center gap-3">
+                    <div className="icon-container-green">
+                      <FileText className="w-5 h-5 text-emerald-600" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-slate-900">New Prescription</h3>
+                      <p className="text-xs text-slate-500">Fill details to issue a verified prescription</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-slate-900">New Prescription</h3>
-                    <p className="text-xs text-slate-500">Fill details to issue a verified prescription</p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setScribeOpen(true)}
+                    className="btn-glass py-1.5 px-3 text-xs border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-800"
+                  >
+                    <Mic className="w-3.5 h-3.5 text-teal-700" />
+                    Record Offline
+                  </button>
                 </div>
 
                 {/* Diagnosis */}
