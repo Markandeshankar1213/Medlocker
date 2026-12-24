@@ -23,6 +23,7 @@ import {
   buildOfflineSoapLocal,
   compareSoapNotesLocal
 } from '../utils/offlineScribeNlp';
+import { generatePaperReportMarkdown } from '../utils/researchReport';
 
 const LOCAL_BENCH_KEY = 'medlocker_scribe_benchmarks_v1';
 
@@ -935,9 +936,26 @@ const AmbientScribeModal = ({ isOpen, onClose, patient, onApplyNote }) => {
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs text-slate-500">
-                    Export directly to <code className="font-mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded">research/results/runs.csv</code> for automated paper tables.
+                    One-click export — no terminal required.
                   </p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const md = generatePaperReportMarkdown(benchLogs);
+                        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'medlocker_paper_report.md';
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      }}
+                      className="btn-glass py-1.5 px-3 text-xs border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      Download Paper Report
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
