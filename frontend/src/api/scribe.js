@@ -11,7 +11,7 @@ const localClient = axios.create({
 export const getLocalScribeUrl = () => LOCAL_SCRIBE_URL;
 
 export const getScribeHealth = async () => {
-  const response = await localClient.get('/health', { timeout: 3000 });
+  const response = await localClient.get('/health', { timeout: 8000 });
   return response.data;
 };
 
